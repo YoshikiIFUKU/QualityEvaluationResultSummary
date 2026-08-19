@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通話品質評価 集計ツール</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --panel-2:#fbfcfd; --ink:#16181d; --ink-2:#5b6270;
+  --line:#e2e5ea; --line-2:#eef0f4; --accent:#2f6df6; --accent-ink:#ffffff;
+  --ok:#0f9d6b; --warn:#c2760a; --bad:#d0413b; --chip:#eef2fb;
+  --plus:#1f7a4d; --minus:#b34a45;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14161a; --panel:#1c1f25; --panel-2:#20242b; --ink:#e8eaee; --ink-2:#9aa2b1;
+    --line:#2e333c; --line-2:#262b33; --accent:#5b8dff; --accent-ink:#0b1020; --chip:#232a38;
+    --plus:#5fd39b; --minus:#ff8b85;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14161a; --panel:#1c1f25; --panel-2:#20242b; --ink:#e8eaee; --ink-2:#9aa2b1;
+  --line:#2e333c; --line-2:#262b33; --accent:#5b8dff; --accent-ink:#0b1020; --chip:#232a38;
+  --plus:#5fd39b; --minus:#ff8b85;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,system-ui,sans-serif;
+  font-size:14px; line-height:1.6;
+}
+header.app{padding:18px 22px 14px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:30}
+header.app h1{margin:0;font-size:17px;letter-spacing:.02em}
+header.app p{margin:4px 0 0;color:var(--ink-2);font-size:12.5px}
+.wrap{max-width:1600px;margin:0 auto;padding:18px 22px 60px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);border-bottom:none;background:var(--panel-2);color:var(--ink-2);
+  padding:8px 16px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;font-family:inherit}
+.tab[aria-selected="true"]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:inset 0 2px 0 var(--accent)}
+.tab:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:20px}
+section[hidden]{display:none}
+h3{font-size:12.5px;margin:22px 0 8px;color:var(--ink-2);letter-spacing:.04em}
+h3:first-child{margin-top:0}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:26px 20px;text-align:center;
+  background:var(--panel-2);transition:.15s;cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--chip)}
+.drop strong{display:block;font-size:14px;margin-bottom:4px}
+.drop span{color:var(--ink-2);font-size:12.5px}
+.btn{font-family:inherit;font-size:13px;border-radius:7px;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--ink);padding:6px 13px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.sm{padding:2px 7px;font-size:11.5px;line-height:1.5}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11.5px;color:var(--ink-2)}
+select,input[type=text],input[type=date],input[type=number],input[type=search]{
+  font-family:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);
+  border-radius:6px;background:var(--panel-2);color:var(--ink)}
+.checks{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.checks label{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer}
+.files{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.file{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);
+  border-radius:8px;background:var(--panel-2);flex-wrap:wrap}
+.file.dragging{opacity:.4}
+.file.dropbefore{box-shadow:0 -3px 0 var(--accent)}
+.file .grip{cursor:grab;color:var(--ink-2);font-size:15px;letter-spacing:-2px;user-select:none}
+.file .nm{font-weight:600;font-size:13px}
+.file .meta{color:var(--ink-2);font-size:12px}
+.file .ord{width:20px;text-align:center;color:var(--ink-2);font-size:12px;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;
+  background:var(--chip);color:var(--ink-2);border:1px solid var(--line)}
+.pill.plus{color:var(--plus);border-color:currentColor}
+.pill.minus{color:var(--minus);border-color:currentColor}
+.pill.cl{color:var(--accent);border-color:currentColor}
+.msg{padding:10px 12px;border-radius:8px;font-size:12.5px;margin-top:12px}
+.msg.err{background:rgba(208,65,59,.12);color:var(--bad)}
+.msg.warn{background:rgba(194,118,10,.13);color:var(--warn)}
+.msg.ok{background:rgba(15,157,107,.13);color:var(--ok)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+.stat{border:1px solid var(--line);border-radius:8px;padding:7px 14px;background:var(--panel-2);min-width:104px}
+.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--ink-2)}
+.hint{color:var(--ink-2);font-size:12px;margin-top:8px}
+.spacer{flex:1}
+details.help{margin-top:18px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--panel-2)}
+details.help summary{cursor:pointer;font-size:12.5px;font-weight:600}
+details.help ul{margin:10px 0 4px;padding-left:20px;color:var(--ink-2);font-size:12.5px}
+.clcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;
+  border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel-2);max-height:230px;overflow:auto}
+.clcols label{display:flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer}
+
+/* ---- grid ---- */
+.gridtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.gridtools .gsearch{min-width:220px}
+.tablebox{overflow:auto;max-height:64vh;border:1px solid var(--line);border-radius:8px}
+table.grid{border-collapse:separate;border-spacing:0;font-size:12.5px;white-space:nowrap;width:max-content;min-width:100%}
+table.grid th,table.grid td{padding:5px 10px;border-bottom:1px solid var(--line-2);text-align:left}
+table.grid thead th{position:sticky;top:0;background:var(--panel-2);z-index:3;border-bottom:1px solid var(--line);font-weight:600}
+table.grid thead tr.filters th{top:31px;z-index:2;padding:3px 6px;font-weight:400}
+table.grid th .lbl{cursor:pointer;user-select:none;display:inline-block;max-width:260px;overflow:hidden;
+  text-overflow:ellipsis;vertical-align:bottom}
+table.grid th .lbl:hover{color:var(--accent)}
+table.grid th.dragover{box-shadow:inset 3px 0 0 var(--accent)}
+table.grid th.num,table.grid td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.grid tbody tr:nth-child(even){background:var(--panel-2)}
+table.grid tbody tr:hover{background:var(--chip)}
+.filters input,.filters select{font-size:11.5px;padding:2px 5px;border-radius:5px;width:100%;min-width:0}
+.filters .fwrap{display:flex;gap:3px;min-width:120px}
+.filters .fwrap select{flex:0 0 62px}
+.filters .fwrap input.fnum{flex:1 1 0;min-width:44px}
+.gcount{font-size:12px;color:var(--ink-2)}
+.badge{background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:0 6px;font-size:11px;margin-left:4px}
+.empty{color:var(--ink-2);padding:36px;text-align:center}
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>通話品質評価 集計ツール</h1>
+  <p>評価結果CSVとCallListを通話IDで突合し、期間・オペレータ単位で集計します。ファイルは端末外に送信されません。</p>
+</header>
+
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="import">1. データ取込</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="merged" disabled>2. 突合結果</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="summary" disabled>3. 集計</button>
+  </div>
+
+  <div class="panel">
+    <!-- ===================== 取込 ===================== -->
+    <section id="tab-import">
+      <div class="drop" id="drop">
+        <strong>CSVファイルをドラッグ＆ドロップ</strong>
+        <span>評価結果CSV（複数可）と CallList CSV — クリックして選択もできます</span>
+        <input type="file" id="fileInput" accept=".csv,text/csv" multiple hidden>
+      </div>
+
+      <div class="files" id="fileList"></div>
+      <div id="importMsg"></div>
+
+      <div id="clSection" hidden>
+        <h3>CallListから突合する列</h3>
+        <div class="row" style="margin-bottom:8px">
+          <button class="btn sm" id="clAll">すべて選択</button>
+          <button class="btn sm" id="clNone">すべて解除</button>
+          <span class="gcount" id="clCount"></span>
+        </div>
+        <div class="clcols" id="clCols"></div>
+      </div>
+
+      <h3>突合オプション</h3>
+      <div class="checks">
+        <label><input type="checkbox" id="optCommonOnly" checked> すべての評価結果CSVに存在する通話IDのみ対象</label>
+        <label><input type="checkbox" id="optRequireOp" checked> オペレータ名が空の通話を除外</label>
+        <label><input type="checkbox" id="optCallListInner"> CallListに存在する通話のみ対象</label>
+      </div>
+
+      <div class="row" style="margin-top:18px">
+        <button class="btn primary" id="btnRun" disabled>突合を実行</button>
+        <button class="btn" id="btnClear">クリア</button>
+      </div>
+
+      <details class="help">
+        <summary>突合のしくみ</summary>
+        <ul>
+          <li>評価結果CSVは「通話開始日時」を含む行をヘッダ行として認識し、「評価ラベル」列の右隣から右端までを評価項目として取り込みます。</li>
+          <li>「対象通話品質評価テンプレート情報」行の「N点からの加点／減点」を読み取り、<b>N点を基準点</b>、加点／減点をテンプレートの種別として扱います。減点テンプレートの評価項目はマイナス値として集計します。</li>
+          <li><b>{テンプレート名}_合計点数</b>＝評価項目の合計（基準点からの増減）。<b>{テンプレート名}_評価得点</b>＝基準点に増減を加えたCSV上の得点。<b>全体_合計点数</b>＝全テンプレートの増減の合計です。</li>
+          <li>評価結果CSVの並び順は取込一覧のドラッグで変更でき、その順に列が並びます。</li>
+          <li>CallListは通話IDで突合します。突合する列は上の一覧で選択できます。</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- ===================== 突合結果 ===================== -->
+    <section id="tab-merged" hidden>
+      <div class="stats" id="mergedStats"></div>
+      <div id="mergedGrid" style="margin-top:14px"></div>
+    </section>
+
+    <!-- ===================== 集計 ===================== -->
+    <section id="tab-summary" hidden>
+      <div class="row">
+        <div class="field">
+          <label>期間単位</label>
+          <select id="periodUnit">
+            <option value="none">なし（全期間）</option>
+            <option value="day">日</option>
+            <option value="week">週（月曜始まり）</option>
+            <option value="month" selected>月</option>
+            <option value="quarter">四半期</option>
+            <option value="year">年</option>
+          </select>
+        </div>
+        <div class="field"><label>期間 開始</label><input type="date" id="dateFrom"></div>
+        <div class="field"><label>期間 終了</label><input type="date" id="dateTo"></div>
+        <div class="field">
+          <label>グループ軸</label>
+          <div class="checks" style="height:28px">
+            <label><input type="checkbox" id="dimOperator" checked> オペレータ名</label>
+            <label><input type="checkbox" id="dimProject" checked> プロジェクト</label>
+            <label><input type="checkbox" id="optDetails" checked> 評価項目ごとの平均</label>
+          </div>
+        </div>
+      </div>
+      <div class="stats" id="summaryStats"></div>
+      <div id="summaryGrid" style="margin-top:14px"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   CSV 入出力
+   ============================================================ */
+
+function decodeBuffer(buf){
+  const bytes = new Uint8Array(buf);
+  let text;
+  try { text = new TextDecoder("utf-8", {fatal:true}).decode(bytes); }
+  catch(e){ text = new TextDecoder("shift_jis").decode(bytes); }   // Shift_JIS 出力にも対応
+  return text.replace(/^﻿/, "");
+}
+
+// RFC4180 準拠（引用符内の改行・カンマ・二重引用符に対応）
+function parseCSV(text){
+  const rows = [];
+  let row = [], field = "", inQuotes = false, i = 0;
+  while (i < text.length){
+    const c = text[i];
+    if (inQuotes){
+      if (c === '"'){
+        if (text[i+1] === '"'){ field += '"'; i += 2; }
+        else { inQuotes = false; i++; }
+      } else { field += c; i++; }
+    } else {
+      if (c === '"'){ inQuotes = true; i++; }
+      else if (c === ','){ row.push(field); field = ""; i++; }
+      else if (c === '\r'){ i++; }
+      else if (c === '\n'){ row.push(field); rows.push(row); row = []; field = ""; i++; }
+      else { field += c; i++; }
+    }
+  }
+  if (field !== "" || row.length){ row.push(field); rows.push(row); }
+  return rows;
+}
+
+function csvEscape(v){
+  const s = (v === null || v === undefined) ? "" : String(v);
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+}
+
+function downloadCSV(filename, header, rows){
+  const lines = [header.map(csvEscape).join(",")];
+  for (const r of rows) lines.push(r.map(csvEscape).join(","));
+  const blob = new Blob(["﻿" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"}); // Excel 用に BOM 付き
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ============================================================
+   値ユーティリティ
+   ============================================================ */
+
+const t = s => (s === null || s === undefined) ? "" : String(s).trim();
+const $ = id => document.getElementById(id);
+
+function toNumber(v){
+  const s = t(v).replace(/,/g, "");
+  if (s === "") return null;
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseDateTime(v){
+  const s = t(v);
+  if (!s) return null;
+  const m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2]-1, +m[3], +(m[4]||0), +(m[5]||0), +(m[6]||0));
+  return isNaN(d.getTime()) ? null : d;
+}
+
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+
+function periodKey(date, unit){
+  if (!date) return "(日時不明)";
+  switch (unit){
+    case "day": return ymd(date);
+    case "week": {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));  // 月曜始まり
+      return ymd(d) + " 週";
+    }
+    case "month":   return date.getFullYear() + "-" + pad(date.getMonth()+1);
+    case "quarter": return date.getFullYear() + "-Q" + (Math.floor(date.getMonth()/3) + 1);
+    case "year":    return String(date.getFullYear());
+    default:        return "全期間";
+  }
+}
+
+function fmtNum(v){
+  if (v === null || v === undefined || v === "") return "";
+  if (typeof v !== "number") return String(v);
+  return Number.isInteger(v) ? String(v) : v.toFixed(2);
+}
+
+function escapeHtml(s){
+  return String((s === null || s === undefined) ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ============================================================
+   CSV 解析
+   ============================================================ */
+
+const K_PROJECT = "対象プロジェクト";
+const K_TEMPLATE = "通話品質評価テンプレート名";
+const K_HEADER = "通話開始日時";
+
+function findCell(rows, text){
+  for (let r = 0; r < rows.length; r++)
+    for (let c = 0; c < rows[r].length; c++)
+      if (t(rows[r][c]) === text) return {r, c};
+  return null;
+}
+
+function classifyCsv(rows){
+  if (!rows.length) return "unknown";
+  if (findCell(rows, K_PROJECT) || findCell(rows, K_TEMPLATE)) return "eval";
+  const head = rows[0].map(t);
+  if (head.includes("通話ID") && (head.includes("オペレータ") || head.includes("通話開始日時"))) return "calllist";
+  return "unknown";
+}
+
+function parseEvalCsv(name, rows){
+  const anchor = findCell(rows, K_HEADER);
+  if (!anchor) throw new Error("「通話開始日時」のヘッダ行が見つかりません。");
+  const headerRow = anchor.r;
+  const header = rows[headerRow].map(t);
+
+  const projCell = findCell(rows, K_PROJECT);
+  const project = projCell ? t(rows[projCell.r][projCell.c + 1]) : "";
+
+  const tplCell = findCell(rows, K_TEMPLATE);
+  let template = tplCell ? t(rows[tplCell.r][tplCell.c + 1]) : "";
+  if (!template) template = name.replace(/\.csv$/i, "");
+
+  // 「対象通話品質評価テンプレート情報」行から 基準点 と 加点/減点 を読み取る
+  let sign = 1, kind = "加点", baseScore = 0, baseFound = false;
+  let infoRow = -1;
+  for (let r = 0; r < rows.length && infoRow < 0; r++)
+    for (const cell of rows[r])
+      if (t(cell).indexOf("テンプレート情報") >= 0){ infoRow = r; break; }
+
+  if (infoRow >= 0){
+    const cells = rows[infoRow].map(t);
+    for (let c = cells.length - 1; c >= 0; c--){
+      if (!cells[c]) continue;
+      if (cells[c].indexOf("減点") >= 0){ sign = -1; kind = "減点"; break; }
+      if (cells[c].indexOf("加点") >= 0){ sign =  1; kind = "加点"; break; }
+    }
+    // 「N点」表記（例：0点 からの 加点 ／ 100点 からの 減点）
+    for (const cell of cells){
+      const m = cell.match(/^([+-]?\d+(?:\.\d+)?)\s*点$/);
+      if (m){ baseScore = Number(m[1]); baseFound = true; break; }
+    }
+  }
+
+  const idx = n => header.indexOf(n);
+  const cId = idx("通話ID"), cOp = idx("オペレータ名"), cLabel = idx("評価ラベル");
+  if (cId < 0 || cOp < 0 || cLabel < 0)
+    throw new Error("「通話ID」「オペレータ名」「評価ラベル」のいずれかの列が見つかりません。");
+
+  let lastCol = header.length - 1;
+  while (lastCol >= 0 && header[lastCol] === "") lastCol--;
+  const detailCols = [];
+  for (let c = cLabel + 1; c <= lastCol; c++) detailCols.push(c);
+  if (!detailCols.length) throw new Error("評価項目列が見つかりません。");
+
+  const cStart = idx("通話開始日時"), cDur = idx("通話時間"),
+        cDir = idx("通話の向き"), cTag = idx("通話タグ"), cScore = idx("評価得点");
+
+  const items = detailCols.map(c => header[c]);
+  const byId = new Map();
+  for (let r = headerRow + 1; r < rows.length; r++){
+    const row = rows[r];
+    const callId = t(row[cId]);
+    if (!callId) continue;
+    const values = detailCols.map(c => {
+      const n = toNumber(row[c]);
+      if (n !== null) return n * sign;
+      return t(row[c]) === "" ? 0 : t(row[c]);
+    });
+    byId.set(callId, {
+      operator:  t(row[cOp]),
+      label:     t(row[cLabel]),
+      score:     cScore >= 0 ? toNumber(row[cScore]) : null,
+      start:     cStart >= 0 ? t(row[cStart]) : "",
+      duration:  cDur   >= 0 ? toNumber(row[cDur]) : null,
+      direction: cDir   >= 0 ? t(row[cDir]) : "",
+      tag:       cTag   >= 0 ? t(row[cTag]) : "",
+      values
+    });
+  }
+
+  // 基準点の表記が無い場合は 評価得点 と評価項目合計から逆算
+  if (!baseFound){
+    for (const rec of byId.values()){
+      if (rec.score === null) continue;
+      let sum = 0;
+      for (const v of rec.values) if (typeof v === "number") sum += v;
+      baseScore = rec.score - sum;
+      break;
+    }
+  }
+
+  return {name, kind, sign, baseScore, project, template, items, byId, count: byId.size};
+}
+
+function parseCallListCsv(name, rows){
+  const header = rows[0].map(t);
+  const cId = header.indexOf("通話ID");
+  if (cId < 0) throw new Error("CallListに「通話ID」列が見つかりません。");
+  const cols = header.map((h, i) => ({name:h, i})).filter(x => x.i !== cId && x.name !== "");
+  const byId = new Map();
+  for (let r = 1; r < rows.length; r++){
+    const callId = t(rows[r][cId]);
+    if (callId) byId.set(callId, rows[r]);
+  }
+  return {name, header, cols, byId, count: byId.size};
+}
+
+/* ============================================================
+   グリッド（並べ替え・フィルタ・列のドラッグ移動・CSV出力）
+   ============================================================ */
+
+const TEXT_OPS = [
+  ["contains", "含む"], ["notcontains", "含まない"], ["eq", "一致"],
+  ["ne", "一致しない"], ["empty", "空"], ["notempty", "空でない"]
+];
+
+class Grid {
+  constructor(rootEl, opts){
+    this.root = rootEl;
+    this.opts = opts || {};
+    this.limit = this.opts.limit || null;
+    this.columns = []; this.rows = [];
+    this.order = [];
+    this.sort = null; this.filters = new Map(); this.search = "";
+    this.dragFrom = null;
+    this.root.innerHTML =
+      '<div class="gridtools">' +
+        '<input type="search" class="gsearch" placeholder="全体をテキスト検索">' +
+        '<button class="btn greset">表示をリセット</button>' +
+        '<span class="gcount"></span><span class="spacer"></span>' +
+        '<button class="btn primary gexport">CSVで保存</button>' +
+      '</div>' +
+      '<div class="tablebox"><table class="grid"><thead></thead><tbody></tbody></table></div>' +
+      '<div class="hint gnote">見出しをクリックすると 昇順 → 降順 → 既定 の順に並べ替わります。見出しをドラッグすると列を移動できます。</div>';
+
+    this.elSearch = this.root.querySelector(".gsearch");
+    this.elCount  = this.root.querySelector(".gcount");
+    this.elNote   = this.root.querySelector(".gnote");
+    this.elHead   = this.root.querySelector("thead");
+    this.elBody   = this.root.querySelector("tbody");
+
+    this.elSearch.addEventListener("input", () => { this.search = this.elSearch.value.trim().toLowerCase(); this.renderBody(); });
+    this.root.querySelector(".greset").addEventListener("click", () => this.reset());
+    this.root.querySelector(".gexport").addEventListener("click", () => this.exportCSV());
+  }
+
+  setData(columns, rows, keepView){
+    const sameShape = keepView && this.columns.length === columns.length &&
+      this.columns.every((c,i) => c.name === columns[i].name);
+    this.columns = columns; this.rows = rows;
+    if (!sameShape){
+      this.order = columns.map((c,i) => i);
+      this.sort = null; this.filters = new Map();
+      this.search = ""; this.elSearch.value = "";
+    }
+    this.renderAll();
+  }
+
+  // 並べ替え・絞り込み・列の並びをすべて既定に戻す
+  reset(){
+    this.order = this.columns.map((c,i) => i);
+    this.filters = new Map(); this.sort = null;
+    this.search = ""; this.elSearch.value = "";
+    this.renderAll();
+  }
+
+  visible(){ return this.order; }
+
+  matches(row){
+    if (this.search){
+      let hit = false;
+      for (const i of this.visible()){
+        const v = row[i];
+        if (v !== null && v !== undefined && String(v).toLowerCase().includes(this.search)){ hit = true; break; }
+      }
+      if (!hit) return false;
+    }
+    for (const [i, f] of this.filters){
+      const v = row[i];
+      if (this.columns[i].type === "number"){
+        const n = (typeof v === "number") ? v : toNumber(v);
+        if (f.min !== null && f.min !== undefined && (n === null || n < f.min)) return false;
+        if (f.max !== null && f.max !== undefined && (n === null || n > f.max)) return false;
+      } else {
+        const s = t(v), sl = s.toLowerCase(), q = (f.q || "").toLowerCase();
+        switch (f.op){
+          case "empty":       if (s !== "") return false; break;
+          case "notempty":    if (s === "") return false; break;
+          case "eq":          if (q && sl !== q) return false; break;
+          case "ne":          if (q && sl === q) return false; break;
+          case "notcontains": if (q && sl.includes(q)) return false; break;
+          default:            if (q && !sl.includes(q)) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  view(){
+    let rows = this.rows.filter(r => this.matches(r));
+    if (this.sort){
+      const {col, dir} = this.sort;
+      rows = rows.slice().sort((a,b) => {
+        const x = a[col], y = b[col];
+        const xn = typeof x === "number", yn = typeof y === "number";
+        if (xn && yn) return (x - y) * dir;
+        if (xn) return -dir;
+        if (yn) return dir;
+        return String(t(x)).localeCompare(String(t(y)), "ja") * dir;
+      });
+    }
+    return rows;
+  }
+
+  renderAll(){ this.renderHead(); this.renderBody(); }
+
+  renderHead(){
+    const vis = this.visible();
+    const arrow = i => this.sort && this.sort.col === i ? (this.sort.dir > 0 ? " ▲" : " ▼") : "";
+    const h1 = vis.map(i => {
+      const c = this.columns[i];
+      return '<th class="' + (c.type === "number" ? "num" : "") + '" draggable="true" data-col="' + i + '">' +
+             '<span class="lbl" title="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + arrow(i) + "</span></th>";
+    }).join("");
+    const h2 = vis.map(i => {
+      const c = this.columns[i], f = this.filters.get(i) || {};
+      if (c.type === "number"){
+        return '<th data-col="' + i + '"><div class="fwrap">' +
+          '<input class="fnum fmin" type="text" inputmode="decimal" placeholder="≧" value="' + escapeHtml(f.min ?? "") + '">' +
+          '<input class="fnum fmax" type="text" inputmode="decimal" placeholder="≦" value="' + escapeHtml(f.max ?? "") + '">' +
+          "</div></th>";
+      }
+      const opts = TEXT_OPS.map(o =>
+        '<option value="' + o[0] + '"' + ((f.op || "contains") === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("");
+      return '<th data-col="' + i + '"><div class="fwrap"><select class="fop">' + opts + "</select>" +
+             '<input class="fq" type="text" value="' + escapeHtml(f.q || "") + '"></div></th>';
+    }).join("");
+    this.elHead.innerHTML = "<tr>" + h1 + '</tr><tr class="filters">' + h2 + "</tr>";
+
+    // 昇順 → 降順 → 既定（並べ替えなし）の順に切り替え
+    this.elHead.querySelectorAll(".lbl").forEach(el => el.addEventListener("click", () => {
+      const i = +el.closest("th").dataset.col;
+      if (!this.sort || this.sort.col !== i) this.sort = {col:i, dir:1};
+      else if (this.sort.dir > 0) this.sort = {col:i, dir:-1};
+      else this.sort = null;
+      this.renderHead(); this.renderBody();
+    }));
+
+    // 見出しのドラッグで列を並べ替え
+    this.elHead.querySelectorAll("tr:first-child th").forEach(th => {
+      th.addEventListener("dragstart", e => { this.dragFrom = +th.dataset.col; e.dataTransfer.effectAllowed = "move"; });
+      th.addEventListener("dragover", e => { e.preventDefault(); th.classList.add("dragover"); });
+      th.addEventListener("dragleave", () => th.classList.remove("dragover"));
+      th.addEventListener("drop", e => {
+        e.preventDefault(); th.classList.remove("dragover");
+        this.moveColumn(this.dragFrom, +th.dataset.col); this.dragFrom = null;
+      });
+      th.addEventListener("dragend", () => th.classList.remove("dragover"));
+    });
+
+    const upd = (i, fn) => {
+      const f = this.filters.get(i) || {};
+      fn(f);
+      const empty = (f.q === undefined || f.q === "") && (f.min === undefined || f.min === null) &&
+                    (f.max === undefined || f.max === null) && f.op !== "empty" && f.op !== "notempty";
+      if (empty) this.filters.delete(i); else this.filters.set(i, f);
+      this.renderBody();
+    };
+    this.elHead.querySelectorAll(".filters th").forEach(th => {
+      const i = +th.dataset.col;
+      const q = th.querySelector(".fq"), op = th.querySelector(".fop");
+      const mn = th.querySelector(".fmin"), mx = th.querySelector(".fmax");
+      if (q)  q.addEventListener("input",  () => upd(i, f => { f.q = q.value; f.op = f.op || "contains"; }));
+      if (op) op.addEventListener("change",() => upd(i, f => { f.op = op.value; f.q = q ? q.value : ""; }));
+      if (mn) mn.addEventListener("input",  () => upd(i, f => { f.min = toNumber(mn.value); }));
+      if (mx) mx.addEventListener("input",  () => upd(i, f => { f.max = toNumber(mx.value); }));
+    });
+  }
+
+  moveColumn(from, to){
+    if (from === null || from === undefined || from === to) return;
+    const a = this.order.indexOf(from), b = this.order.indexOf(to);
+    if (a < 0 || b < 0) return;
+    this.order.splice(a, 1);
+    this.order.splice(this.order.indexOf(to) + (a < b ? 1 : 0), 0, from);
+    this.renderAll();
+  }
+
+  renderBody(){
+    const vis = this.visible();
+    const rows = this.view();
+    const shown = this.limit ? rows.slice(0, this.limit) : rows;
+    this.elBody.innerHTML = shown.length
+      ? shown.map(r => "<tr>" + vis.map(i => {
+          const v = r[i];
+          return '<td class="' + (typeof v === "number" ? "num" : "") + '">' + escapeHtml(fmtNum(v)) + "</td>";
+        }).join("") + "</tr>").join("")
+      : '<tr><td class="empty" colspan="' + Math.max(1, vis.length) + '">該当するデータがありません</td></tr>';
+
+    const nf = this.filters.size + (this.search ? 1 : 0);
+    this.elCount.innerHTML = "該当 " + rows.length + " / " + this.rows.length + " 件" +
+      (nf ? '<span class="badge">絞込 ' + nf + "</span>" : "");
+    this.elNote.textContent = (this.limit && rows.length > this.limit)
+      ? "画面には先頭 " + this.limit + " 件のみ表示しています（CSV保存では絞り込み後の全件を出力します）。"
+      : "見出しをクリックすると 昇順 → 降順 → 既定 の順に並べ替わります。見出しをドラッグすると列を移動できます。";
+    this.lastView = rows;
+  }
+
+  exportCSV(){
+    const vis = this.visible();
+    const header = vis.map(i => this.columns[i].name);
+    const rows = this.view().map(r => vis.map(i => r[i]));
+    downloadCSV((this.opts.fileName || "export") + "_" + ymd(new Date()) + ".csv", header, rows);
+  }
+}
+
+/* ============================================================
+   状態
+   ============================================================ */
+
+const state = {
+  files: [],          // 取込順（評価結果CSVの並び＝テンプレート順）
+  clSelected: null,   // Set<string> CallList の突合対象列名
+  merged: null,
+  gridMerged: null,
+  gridSummary: null
+};
+
+const evalFiles = () => state.files.filter(f => f.kind === "eval" && f.data);
+const callListFile = () => state.files.find(f => f.kind === "calllist" && f.data);
+
+// 評価結果側の情報を採用するため、突合対象から常に除外する CallList 列
+const CL_EXCLUDED = new Set(["通話開始日時","通話時間","通話タグ","プロジェクト","オペレータ","オペレータID","向き"]);
+
+// CallList のうち突合対象として選択できる列
+const clSelectableCols = cl => cl.data.cols.filter(c => !CL_EXCLUDED.has(c.name));
+
+/* ============================================================
+   突合
+   ============================================================ */
+
+function buildMerged(){
+  const evals = evalFiles();
+  const cl = callListFile();
+  if (!evals.length) throw new Error("評価結果CSVが1件も読み込まれていません。");
+
+  const commonOnly  = $("optCommonOnly").checked;
+  const requireOp   = $("optRequireOp").checked;
+  const clInnerJoin = $("optCallListInner").checked;
+
+  const counts = new Map();
+  for (const f of evals) for (const id of f.data.byId.keys()) counts.set(id, (counts.get(id) || 0) + 1);
+
+  let ids = [...counts.keys()];
+  const beforeCommon = ids.length;
+  if (commonOnly) ids = ids.filter(id => counts.get(id) === evals.length);
+  const afterCommon = ids.length;
+
+  const opOf = id => {
+    for (const f of evals){ const rec = f.data.byId.get(id); if (rec && rec.operator) return rec.operator; }
+    return "";
+  };
+  if (requireOp) ids = ids.filter(id => opOf(id) !== "");
+  const afterOp = ids.length;
+  if (clInnerJoin && cl) ids = ids.filter(id => cl.data.byId.has(id));
+  const afterCl = ids.length;
+
+  const columns = [];
+  const push = (name, type, group) => { columns.push({name, type, group}); return columns.length - 1; };
+
+  // ---- 1) 通話の基本情報 ----
+  push("通話ID", "text", "基本");
+  push("オペレータ名", "text", "基本");
+  push("プロジェクト", "text", "基本");
+  push("通話開始日時", "text", "基本");
+  push("通話時間(秒)", "number", "基本");
+  push("通話の向き", "text", "基本");
+  push("通話タグ", "text", "基本");
+
+  // ---- 2) CallList から突合する列 ----
+  const clColIdx = [];
+  if (cl){
+    const used = new Set(columns.map(c => c.name));
+    for (const col of clSelectableCols(cl)){
+      if (!state.clSelected || !state.clSelected.has(col.name)) continue;
+      let nm = col.name;
+      if (used.has(nm)) nm = nm + "(CallList)";
+      used.add(nm);
+      clColIdx.push({out: push(nm, "text", "CallList"), src: col.i});
+    }
+  }
+
+  // ---- 3) 評価結果 ----
+  const totalColIdx = [], scoreColIdx = [], labelColIdx = [];
+  for (const f of evals) totalColIdx.push(push(f.data.template + "_合計点数", "number", "評価"));
+  const overallIdx = push("全体_合計点数", "number", "評価");
+  for (const f of evals){
+    scoreColIdx.push(push(f.data.template + "_評価得点", "number", "評価"));
+    labelColIdx.push(push(f.data.template + "_評価ラベル", "text", "評価"));
+  }
+  const detailColIdx = [];
+  {
+    const used = new Set(columns.map(c => c.name));
+    for (const f of evals){
+      const per = [];
+      for (const item of f.data.items){
+        let nm = item;
+        if (used.has(nm)) nm = item + "（" + f.data.template + "）";
+        used.add(nm);
+        per.push(push(nm, "number", "評価項目"));
+      }
+      detailColIdx.push(per);
+    }
+  }
+
+  const rows = [];
+  for (const id of ids){
+    const row = new Array(columns.length).fill("");
+    let base = null;
+    for (const f of evals){ const rec = f.data.byId.get(id); if (rec){ base = rec; break; } }
+
+    row[0] = id;
+    row[1] = opOf(id);
+    row[2] = evals[0].data.project;
+    row[3] = base ? base.start : "";
+    row[4] = base ? base.duration : null;
+    row[5] = base ? base.direction : "";
+    row[6] = base ? base.tag : "";
+
+    if (cl){
+      const clRow = cl.data.byId.get(id);
+      if (clRow) for (const m of clColIdx) row[m.out] = t(clRow[m.src]);
+    }
+
+    let overall = 0;
+    evals.forEach((f, fi) => {
+      const rec = f.data.byId.get(id);
+      let total = null;
+      if (rec){
+        total = 0;
+        for (const v of rec.values) if (typeof v === "number") total += v;
+        rec.values.forEach((v, vi) => { row[detailColIdx[fi][vi]] = v; });
+        row[scoreColIdx[fi]] = (rec.score !== null) ? rec.score : f.data.baseScore + total;
+        row[labelColIdx[fi]] = rec.label;
+      }
+      row[totalColIdx[fi]] = total;
+      if (typeof total === "number") overall += total;
+    });
+    row[overallIdx] = overall;
+    rows.push(row);
+  }
+
+  // CallList 列の型推定（数値のみの列は数値として扱う）
+  for (const m of clColIdx){
+    let hasNum = false, allNum = true;
+    for (const r of rows){
+      const s = t(r[m.out]);
+      if (s === "") continue;
+      if (toNumber(s) === null){ allNum = false; break; }
+      hasNum = true;
+    }
+    if (hasNum && allNum){
+      columns[m.out].type = "number";
+      for (const r of rows) r[m.out] = toNumber(r[m.out]);
+    }
+  }
+
+  rows.sort((a,b) => String(a[3]).localeCompare(String(b[3])));
+
+  return {
+    columns, rows,
+    meta:{
+      beforeCommon, afterCommon, afterOp, afterCl,
+      dateIdx:3, operatorIdx:1, projectIdx:2,
+      totalColIdx, overallIdx, scoreColIdx, detailColIdx: detailColIdx.flat(),
+      templateCount: evals.length
+    }
+  };
+}
+
+/* ============================================================
+   集計
+   ============================================================ */
+
+function buildSummary(){
+  const m = state.merged;
+  if (!m) return null;
+  const cols = m.columns, meta = m.meta;
+
+  const unit      = $("periodUnit").value;
+  const byOp      = $("dimOperator").checked;
+  const byProject = $("dimProject").checked;
+  const withItems = $("optDetails").checked;
+  const from = $("dateFrom").value, to = $("dateTo").value;
+
+  // 集計対象は評価結果に関する数値列のみ
+  const metricIdx = [...meta.totalColIdx, meta.overallIdx, ...meta.scoreColIdx];
+  if (withItems) metricIdx.push(...meta.detailColIdx);
+
+  const dims = [];
+  if (unit !== "none") dims.push("期間");
+  if (byOp) dims.push("オペレータ名");
+  if (byProject) dims.push("プロジェクト");
+
+  const fromD = from ? new Date(from + "T00:00:00") : null;
+  const toD   = to   ? new Date(to   + "T23:59:59") : null;
+
+  const groups = new Map();
+  let used = 0, skipped = 0;
+
+  for (const r of m.rows){
+    const d = parseDateTime(r[meta.dateIdx]);
+    if (fromD || toD){
+      if (!d || (fromD && d < fromD) || (toD && d > toD)){ skipped++; continue; }
+    }
+    const parts = [];
+    if (unit !== "none") parts.push(periodKey(d, unit));
+    if (byOp) parts.push(t(r[meta.operatorIdx]));
+    if (byProject) parts.push(t(r[meta.projectIdx]));
+    const key = parts.join("");
+
+    let g = groups.get(key);
+    if (!g){
+      g = {dims:parts, count:0, sum:new Float64Array(cols.length), n:new Int32Array(cols.length)};
+      groups.set(key, g);
+    }
+    g.count++;
+    for (const i of metricIdx){
+      const v = r[i];
+      if (typeof v === "number" && Number.isFinite(v)){ g.sum[i] += v; g.n[i]++; }
+    }
+    used++;
+  }
+
+  const columns = dims.map(d => ({name:d, type:"text"}));
+  columns.push({name:"件数", type:"number"});
+  for (const i of metricIdx) columns.push({name: cols[i].name, type:"number"});
+
+  const rows = [...groups.values()].map(g => {
+    const out = [...g.dims, g.count];
+    for (const i of metricIdx) out.push(g.n[i] ? g.sum[i] / g.n[i] : null);
+    return out;
+  });
+  rows.sort((a,b) => {
+    for (let i = 0; i < dims.length; i++){
+      const c = String(a[i]).localeCompare(String(b[i]), "ja");
+      if (c) return c;
+    }
+    return 0;
+  });
+
+  return {columns, rows, used, skipped, groupCount:groups.size, metricCount:metricIdx.length};
+}
+
+/* ============================================================
+   画面：タブ
+   ============================================================ */
+
+function setTab(name){
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  ["import","merged","summary"].forEach(n => { $("tab-" + n).hidden = (n !== name); });
+}
+document.querySelectorAll(".tab").forEach(b =>
+  b.addEventListener("click", () => { if (!b.disabled) setTab(b.dataset.tab); }));
+
+/* ============================================================
+   画面：取込
+   ============================================================ */
+
+const drop = $("drop"), fileInput = $("fileInput");
+drop.addEventListener("click", () => fileInput.click());
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); handleFiles([...e.dataTransfer.files]); });
+fileInput.addEventListener("change", () => { handleFiles([...fileInput.files]); fileInput.value = ""; });
+
+async function handleFiles(files){
+  const incoming = files.filter(f => /\.csv$/i.test(f.name)).sort((a,b) => a.name.localeCompare(b.name, "ja"));
+  for (const file of incoming){
+    const entry = {name:file.name, kind:"unknown", data:null, error:null};
+    try {
+      const rows = parseCSV(decodeBuffer(await file.arrayBuffer()));
+      entry.kind = classifyCsv(rows);
+      if (entry.kind === "eval")          entry.data = parseEvalCsv(file.name, rows);
+      else if (entry.kind === "calllist") entry.data = parseCallListCsv(file.name, rows);
+      else throw new Error("評価結果CSVでもCallListでも判別できませんでした。");
+    } catch(err){ entry.error = err.message; }
+
+    const at = state.files.findIndex(f => f.name === entry.name);
+    if (at >= 0) state.files[at] = entry;
+    else if (entry.kind === "calllist") state.files.push(entry);
+    else {
+      // 評価結果CSVは評価結果グループの末尾へ
+      let pos = state.files.length;
+      for (let i = state.files.length - 1; i >= 0; i--){
+        if (state.files[i].kind === "calllist") pos = i; else break;
+      }
+      state.files.splice(pos, 0, entry);
+    }
+    if (entry.kind === "calllist" && entry.data) state.clSelected = null;
+  }
+  renderFileList();
+  renderClColumns();
+}
+
+function renderFileList(){
+  const el = $("fileList");
+  if (!state.files.length){ el.innerHTML = ""; $("btnRun").disabled = true; $("importMsg").innerHTML = ""; return; }
+  let n = 0;
+  el.innerHTML = state.files.map((f, i) => {
+    let meta = "", pill = "", ord = "";
+    if (f.error){
+      pill = '<span class="pill">読取エラー</span>';
+      meta = '<span class="meta" style="color:var(--bad)">' + escapeHtml(f.error) + "</span>";
+    } else if (f.kind === "eval"){
+      const d = f.data;
+      ord = String(++n);
+      pill = '<span class="pill ' + (d.kind === "減点" ? "minus" : "plus") + '">' + d.kind + "（基準 " + d.baseScore + "点）</span>";
+      meta = '<span class="meta">' + escapeHtml(d.template) + " ／ " + escapeHtml(d.project || "-") +
+             " ／ 通話 " + d.count + " 件 ／ 評価項目 " + d.items.length + " 列</span>";
+    } else if (f.kind === "calllist"){
+      pill = '<span class="pill cl">CallList</span>';
+      meta = '<span class="meta">通話 ' + f.data.count + " 件 ／ 列 " + f.data.header.length + "</span>";
+    }
+    const draggable = (f.kind === "eval" && !f.error);
+    return '<div class="file" data-i="' + i + '"' + (draggable ? ' draggable="true"' : "") + ">" +
+      '<span class="ord">' + ord + "</span>" +
+      (draggable ? '<span class="grip" title="ドラッグして順番を変更">⋮⋮</span>' : '<span class="grip" style="opacity:0">⋮⋮</span>') +
+      '<span class="nm">' + escapeHtml(f.name) + "</span>" + pill + meta +
+      '<span class="spacer"></span><button class="btn sm" data-remove="' + i + '">削除</button></div>';
+  }).join("");
+
+  el.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
+    const removed = state.files.splice(+b.dataset.remove, 1)[0];
+    if (removed && removed.kind === "calllist") state.clSelected = null;
+    renderFileList(); renderClColumns();
+  }));
+
+  // 評価結果CSVの並び替え（ドラッグ＆ドロップ）
+  let dragIdx = null;
+  el.querySelectorAll('.file[draggable="true"]').forEach(row => {
+    row.addEventListener("dragstart", e => { dragIdx = +row.dataset.i; row.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; });
+    row.addEventListener("dragend",  () => { row.classList.remove("dragging"); el.querySelectorAll(".file").forEach(r => r.classList.remove("dropbefore")); });
+    row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("dropbefore"); });
+    row.addEventListener("dragleave",() => row.classList.remove("dropbefore"));
+    row.addEventListener("drop", e => {
+      e.preventDefault(); row.classList.remove("dropbefore");
+      const to = +row.dataset.i;
+      if (dragIdx === null || dragIdx === to) return;
+      const moved = state.files.splice(dragIdx, 1)[0];
+      state.files.splice(to, 0, moved);   // 下方向なら対象の後ろ、上方向なら対象の前へ
+      dragIdx = null;
+      renderFileList();
+    });
+  });
+
+  const nEval = evalFiles().length, nCl = state.files.filter(f => f.kind === "calllist" && f.data).length;
+  $("btnRun").disabled = nEval === 0;
+  const msgs = [];
+  if (nEval === 0) msgs.push(["warn","評価結果CSVを1件以上読み込んでください。"]);
+  if (nCl > 1)     msgs.push(["warn","CallListが複数あります。最初の1件のみ使用します。"]);
+  $("importMsg").innerHTML = msgs.map(m => '<div class="msg ' + m[0] + '">' + escapeHtml(m[1]) + "</div>").join("");
+}
+
+function defaultClSelection(cl){
+  return new Set(clSelectableCols(cl).map(c => c.name));
+}
+
+function renderClColumns(){
+  const cl = callListFile();
+  const sec = $("clSection");
+  if (!cl){ sec.hidden = true; return; }
+  sec.hidden = false;
+  if (!state.clSelected) state.clSelected = defaultClSelection(cl);
+
+  $("clCols").innerHTML = clSelectableCols(cl).map(c =>
+    '<label><input type="checkbox" data-cl="' + escapeHtml(c.name) + '"' +
+    (state.clSelected.has(c.name) ? " checked" : "") + ">" + escapeHtml(c.name) + "</label>").join("");
+  $("clCols").querySelectorAll("input[data-cl]").forEach(cb => cb.addEventListener("change", () => {
+    if (cb.checked) state.clSelected.add(cb.dataset.cl); else state.clSelected.delete(cb.dataset.cl);
+    updateClCount();
+  }));
+  updateClCount();
+}
+
+function updateClCount(){
+  const cl = callListFile();
+  if (!cl) return;
+  $("clCount").textContent = state.clSelected.size + " / " + clSelectableCols(cl).length + " 列を突合します";
+}
+
+$("clAll").addEventListener("click", () => {
+  const cl = callListFile(); if (!cl) return;
+  state.clSelected = defaultClSelection(cl); renderClColumns();
+});
+$("clNone").addEventListener("click", () => { state.clSelected = new Set(); renderClColumns(); });
+
+$("btnClear").addEventListener("click", () => {
+  state.files = []; state.merged = null; state.clSelected = null;
+  renderFileList(); renderClColumns();
+  document.querySelectorAll('.tab[data-tab="merged"],.tab[data-tab="summary"]').forEach(b => b.disabled = true);
+  setTab("import");
+});
+
+/* ============================================================
+   実行・描画
+   ============================================================ */
+
+$("btnRun").addEventListener("click", () => {
+  try {
+    state.merged = buildMerged();
+    document.querySelectorAll('.tab[data-tab="merged"],.tab[data-tab="summary"]').forEach(b => b.disabled = false);
+
+    if (!state.gridMerged) state.gridMerged = new Grid($("mergedGrid"), {limit:500, fileName:"突合結果"});
+    state.gridMerged.setData(state.merged.columns, state.merged.rows, true);
+
+    const meta = state.merged.meta;
+    $("mergedStats").innerHTML = [
+      ["<b>" + state.merged.rows.length + "</b><span>突合できた通話</span>"],
+      ["<b>" + state.merged.columns.length + "</b><span>列数</span>"],
+      ["<b>" + meta.templateCount + "</b><span>テンプレート</span>"],
+      ["<b>" + (meta.beforeCommon - meta.afterCommon) + "</b><span>共通外で除外</span>"],
+      ["<b>" + (meta.afterCommon - meta.afterOp) + "</b><span>オペ名なしで除外</span>"],
+      ["<b>" + (meta.afterOp - meta.afterCl) + "</b><span>CallList外で除外</span>"]
+    ].map(s => '<div class="stat">' + s + "</div>").join("");
+
+    setSummaryDateBounds();
+    renderSummary();
+    $("importMsg").innerHTML = '<div class="msg ok">突合が完了しました（' + state.merged.rows.length + " 件）。</div>";
+    setTab("merged");
+  } catch(err){
+    $("importMsg").innerHTML = '<div class="msg err">' + escapeHtml(err.message) + "</div>";
+  }
+});
+
+function setSummaryDateBounds(){
+  const m = state.merged;
+  let min = null, max = null;
+  for (const r of m.rows){
+    const d = parseDateTime(r[m.meta.dateIdx]);
+    if (!d) continue;
+    if (!min || d < min) min = d;
+    if (!max || d > max) max = d;
+  }
+  if (min && max){
+    $("dateFrom").min = $("dateTo").min = ymd(min);
+    $("dateFrom").max = $("dateTo").max = ymd(max);
+  }
+}
+
+function renderSummary(){
+  const s = buildSummary();
+  if (!s) return;
+  if (!state.gridSummary) state.gridSummary = new Grid($("summaryGrid"), {fileName:"集計結果"});
+  state.gridSummary.setData(s.columns, s.rows, true);
+  $("summaryStats").innerHTML = [
+    "<b>" + s.groupCount + "</b><span>集計行</span>",
+    "<b>" + s.used + "</b><span>対象通話</span>",
+    "<b>" + s.skipped + "</b><span>期間外で除外</span>",
+    "<b>" + s.metricCount + "</b><span>指標列</span>"
+  ].map(x => '<div class="stat">' + x + "</div>").join("");
+}
+
+["periodUnit","dateFrom","dateTo","dimOperator","dimProject","optDetails"]
+  .forEach(id => $(id).addEventListener("change", renderSummary));
+</script>
+</body>
+</html>
