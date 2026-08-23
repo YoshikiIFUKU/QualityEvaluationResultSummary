@@ -30,7 +30,12 @@ body{
   font-family:"Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,system-ui,sans-serif;
   font-size:14px; line-height:1.6;
 }
-header.app{padding:18px 22px 14px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:30}
+header.app{padding:18px 22px 14px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:30;
+  display:flex;align-items:flex-start;gap:16px}
+header.app .app-text{flex:1;min-width:0}
+.theme-btn{flex:none;font-family:inherit;font-size:15px;line-height:1;border-radius:7px;
+  border:1px solid var(--line);background:var(--panel-2);color:var(--ink);padding:7px 10px;cursor:pointer}
+.theme-btn:hover{border-color:var(--accent)}
 header.app h1{margin:0;font-size:17px;letter-spacing:.02em}
 header.app p{margin:4px 0 0;color:var(--ink-2);font-size:12.5px}
 .wrap{max-width:1600px;margin:0 auto;padding:18px 22px 60px}
@@ -116,11 +121,52 @@ table.grid tbody tr:hover{background:var(--chip)}
 .badge{background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:0 6px;font-size:11px;margin-left:4px}
 .empty{color:var(--ink-2);padding:36px;text-align:center}
 </style>
+<script>
+/* テーマ：OS の設定に追従し、ボタンで切り替えたときだけその選択を保存する */
+(function () {
+  var KEY = "qers.theme";
+  var root = document.documentElement;
+  var mq = matchMedia("(prefers-color-scheme: dark)");
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* 保存できなくても動作に影響しない */ }
+  if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
+
+  function effective() {
+    var v = root.getAttribute("data-theme");
+    return (v === "light" || v === "dark") ? v : (mq.matches ? "dark" : "light");
+  }
+  function sync(btn) {
+    var dark = effective() === "dark";
+    btn.setAttribute("aria-pressed", String(dark));
+    btn.title = dark ? "ライトテーマに切り替え" : "ダークテーマに切り替え";
+  }
+  function init() {
+    var btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    sync(btn);
+    btn.addEventListener("click", function () {
+      var next = effective() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem(KEY, next); } catch (e) { /* 同上 */ }
+      sync(btn);
+    });
+    mq.addEventListener("change", function () {
+      if (!root.getAttribute("data-theme")) sync(btn);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
 </head>
 <body>
 <header class="app">
-  <h1>通話品質評価 集計ツール</h1>
-  <p>評価結果CSVとCallListを通話IDで突合し、期間・オペレータ単位で集計します。ファイルは端末外に送信されません。</p>
+  <div class="app-text">
+    <h1>通話品質評価 集計ツール</h1>
+    <p>評価結果CSVとCallListを通話IDで突合し、期間・オペレータ単位で集計します。ファイルは端末外に送信されません。</p>
+  </div>
+  <button type="button" id="themeToggle" class="theme-btn" aria-pressed="false" aria-label="ライト/ダークを切り替え" title="テーマを切り替え">🌓</button>
 </header>
 
 <div class="wrap">
