@@ -5,39 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>通話品質評価 集計ツール</title>
 <style>
+/* ===== テーマ =====
+   既定はライト。OS がダークなら自動でダーク（ライトを明示指定した場合を除く）。
+   ヘッダのテーマ切替は :root[data-theme=...] を立てて両方に勝つ。 */
 :root{
-  --bg:#f6f7f9; --panel:#ffffff; --panel-2:#fbfcfd; --ink:#16181d; --ink-2:#5b6270;
-  --line:#e2e5ea; --line-2:#eef0f4; --accent:#2f6df6; --accent-ink:#ffffff;
-  --ok:#0f9d6b; --warn:#c2760a; --bad:#d0413b; --chip:#eef2fb;
+  color-scheme:light;
+  --bg:#f9f9f7; --panel:#ffffff; --panel-2:#fbfcfb; --ink:#0b0b0b; --ink-2:#52514e; --ink-3:#898781;
+  --line:#e1e0d9; --line-2:#eeedea; --accent:#2a78d6; --accent-ink:#ffffff; --chip:#eef2fb;
+  --ok:#006300; --warn:#c2760a; --bad:#d03b3b;
   --plus:#1f7a4d; --minus:#b34a45;
+  --grid:#e1e0d9; --axis:#c3c2b7;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100;
+  --s5:#e87ba4; --s6:#008300; --s7:#6250d6; --s8:#e34948;
+  --pos:#2a78d6; --neg:#d03b3b; --mid:#f0efec;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#14161a; --panel:#1c1f25; --panel-2:#20242b; --ink:#e8eaee; --ink-2:#9aa2b1;
-    --line:#2e333c; --line-2:#262b33; --accent:#5b8dff; --accent-ink:#0b1020; --chip:#232a38;
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --bg:#0d0d0d; --panel:#1c1f25; --panel-2:#20242b; --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#898781;
+    --line:#2e333c; --line-2:#262b33; --accent:#3987e5; --accent-ink:#0b1020; --chip:#232a38;
+    --ok:#0ca30c; --warn:#fab219; --bad:#e66767;
     --plus:#5fd39b; --minus:#ff8b85;
+    --grid:#2c2c2a; --axis:#383835;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
+    --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+    --pos:#3987e5; --neg:#e66767; --mid:#383835;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#14161a; --panel:#1c1f25; --panel-2:#20242b; --ink:#e8eaee; --ink-2:#9aa2b1;
-  --line:#2e333c; --line-2:#262b33; --accent:#5b8dff; --accent-ink:#0b1020; --chip:#232a38;
+  color-scheme:dark;
+  --bg:#0d0d0d; --panel:#1c1f25; --panel-2:#20242b; --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#898781;
+  --line:#2e333c; --line-2:#262b33; --accent:#3987e5; --accent-ink:#0b1020; --chip:#232a38;
+  --ok:#0ca30c; --warn:#fab219; --bad:#e66767;
   --plus:#5fd39b; --minus:#ff8b85;
+  --grid:#2c2c2a; --axis:#383835;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
+  --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+  --pos:#3987e5; --neg:#e66767; --mid:#383835;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
   background:var(--bg); color:var(--ink);
-  font-family:"Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,system-ui,sans-serif;
+  font-family:system-ui,-apple-system,"Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
   font-size:14px; line-height:1.6;
 }
-header.app{padding:18px 22px 14px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:30;
-  display:flex;align-items:flex-start;gap:16px}
-header.app .app-text{flex:1;min-width:0}
-.theme-btn{flex:none;font-family:inherit;font-size:15px;line-height:1;border-radius:7px;
-  border:1px solid var(--line);background:var(--panel-2);color:var(--ink);padding:7px 10px;cursor:pointer}
-.theme-btn:hover{border-color:var(--accent)}
+header.app{display:flex;gap:16px;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line);
+  background:var(--panel);position:sticky;top:0;z-index:30}
 header.app h1{margin:0;font-size:17px;letter-spacing:.02em}
-header.app p{margin:4px 0 0;color:var(--ink-2);font-size:12.5px}
+header.app p{margin:2px 0 0;color:var(--ink-2);font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel-2)}
+.seg button{font-family:inherit;font-size:12px;padding:5px 11px;border:0;background:transparent;color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .wrap{max-width:1600px;margin:0 auto;padding:18px 22px 60px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
 .tab{border:1px solid var(--line);border-bottom:none;background:var(--panel-2);color:var(--ink-2);
@@ -72,19 +91,20 @@ select,input[type=text],input[type=date],input[type=number],input[type=search]{
   border-radius:8px;background:var(--panel-2);flex-wrap:wrap}
 .file.dragging{opacity:.4}
 .file.dropbefore{box-shadow:0 -3px 0 var(--accent)}
-.file .grip{cursor:grab;color:var(--ink-2);font-size:15px;letter-spacing:-2px;user-select:none}
+.file .grip{cursor:grab;color:var(--ink-3);font-size:15px;letter-spacing:-2px;user-select:none}
 .file .nm{font-weight:600;font-size:13px}
 .file .meta{color:var(--ink-2);font-size:12px}
-.file .ord{width:20px;text-align:center;color:var(--ink-2);font-size:12px;font-variant-numeric:tabular-nums}
+.file .ord{width:20px;text-align:center;color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.file select{font-size:12px;padding:3px 6px}
 .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;
   background:var(--chip);color:var(--ink-2);border:1px solid var(--line)}
 .pill.plus{color:var(--plus);border-color:currentColor}
 .pill.minus{color:var(--minus);border-color:currentColor}
 .pill.cl{color:var(--accent);border-color:currentColor}
 .msg{padding:10px 12px;border-radius:8px;font-size:12.5px;margin-top:12px}
-.msg.err{background:rgba(208,65,59,.12);color:var(--bad)}
+.msg.err{background:rgba(208,59,59,.12);color:var(--bad)}
 .msg.warn{background:rgba(194,118,10,.13);color:var(--warn)}
-.msg.ok{background:rgba(15,157,107,.13);color:var(--ok)}
+.msg.ok{background:rgba(12,163,12,.13);color:var(--ok)}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
 .stat{border:1px solid var(--line);border-radius:8px;padding:7px 14px;background:var(--panel-2);min-width:104px}
 .stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
@@ -97,8 +117,13 @@ details.help ul{margin:10px 0 4px;padding-left:20px;color:var(--ink-2);font-size
 .clcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;
   border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel-2);max-height:230px;overflow:auto}
 .clcols label{display:flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer}
+.fileitem{display:flex;flex-direction:column;gap:0}
+.itemsel{border:1px solid var(--line);border-top:none;border-radius:0 0 8px 8px;
+  background:var(--panel);padding:8px 14px 12px}
+.itemsel summary{cursor:pointer;font-size:12px;color:var(--ink-2)}
+.itemsel .clcols{margin-top:8px;max-height:200px}
 
-/* ---- grid ---- */
+/* ---- グリッド ---- */
 .gridtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .gridtools .gsearch{min-width:220px}
 .tablebox{overflow:auto;max-height:64vh;border:1px solid var(--line);border-radius:8px}
@@ -120,60 +145,113 @@ table.grid tbody tr:hover{background:var(--chip)}
 .gcount{font-size:12px;color:var(--ink-2)}
 .badge{background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:0 6px;font-size:11px;margin-left:4px}
 .empty{color:var(--ink-2);padding:36px;text-align:center}
+
+/* ---- レポート ---- */
+.filterbar{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;padding-bottom:16px;
+  border-bottom:1px solid var(--line);margin-bottom:18px}
+.gfilter{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:12px 16px;margin-bottom:14px}
+.gfrow{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.gcond{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.gcond .gcol{min-width:200px}
+.gcond .gq{min-width:160px}
+.gcond .gnum{width:86px}
+.gcond .gdel{line-height:1;padding:3px 8px}
+.gnote2{font-size:11.5px;color:var(--ink-3);margin-top:8px}
+.repmeta{font-size:12.5px;color:var(--ink-2);margin-bottom:12px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:11px 16px;background:var(--panel-2);
+  flex:0 1 270px;min-width:200px}
+.kpi .k{font-size:11.5px;color:var(--ink-2);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi .v{font-size:32px;font-weight:600;display:block;margin-top:2px;line-height:1.15}
+.kpi .d{font-size:12px;color:var(--ink-2)}
+.kpi .d.up{color:var(--ok)} .kpi .d.down{color:var(--bad)}
+.d.up{color:var(--ok)} .d.down{color:var(--bad)}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--panel);margin-bottom:18px}
+.card > h4{margin:0 0 2px;font-size:13.5px}
+.card > .sub{margin:0 0 14px;font-size:12px;color:var(--ink-2)}
+.cardhead{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+.cardhead .spacer{flex:1}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:1050px){.two{grid-template-columns:minmax(0,1fr)}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin:6px 0 2px}
+.legend .it{display:inline-flex;gap:6px;align-items:center}
+.legend .sw{width:14px;height:3px;border-radius:2px;display:inline-block}
+.legend .sw.box{width:11px;height:11px;border-radius:3px}
+figure.chart{margin:0}
+.radarBox{max-width:540px;margin:0 auto}
+svg.viz{display:block;width:100%;height:auto;overflow:visible}
+svg.viz text{font-family:inherit}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--panel);border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:300px;display:none}
+.tip .tt{font-size:11.5px;color:var(--ink-2);margin-bottom:4px}
+.tip .tr{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.tip .tr .sw{width:12px;height:3px;border-radius:2px}
+.tip .tr .tv{font-weight:600;font-variant-numeric:tabular-nums;margin-left:auto}
+.tip .tr .tn{color:var(--ink-2)}
+table.plain{border-collapse:collapse;width:100%;font-size:12.5px}
+table.plain th,table.plain td{padding:4px 8px;border-bottom:1px solid var(--line-2);text-align:left}
+table.plain th{color:var(--ink-2);font-weight:600;position:sticky;top:0;background:var(--panel)}
+table.plain th.sortable{cursor:pointer;user-select:none}
+table.plain th.sortable:hover{color:var(--accent)}
+table.plain th.sortable::after{content:attr(data-arrow)}
+table.plain td.num,table.plain th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tblwrap{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.tblwrap.tall{max-height:560px}
+table.itemtbl th[data-k]{cursor:pointer;user-select:none;white-space:nowrap}
+table.itemtbl th[data-k]:hover{color:var(--accent)}
+table.itemtbl th.chk,table.itemtbl td.chk{width:28px;padding-left:10px;padding-right:0}
+table.itemtbl td.iname{cursor:pointer;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.itemtbl td.iname:hover{color:var(--accent);text-decoration:underline}
+table.itemtbl tbody tr.on{background:var(--chip)}
+table.itemtbl td.pos{color:var(--ok)} table.itemtbl td.neg{color:var(--bad)}
+details.tableview{margin-top:12px}
+details.tableview summary{cursor:pointer;font-size:12px;color:var(--ink-2)}
+.smallmults{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:10px}
+.spark{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--panel-2);cursor:pointer}
+.spark:hover{border-color:var(--accent)}
+.spark.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.spark .n{font-size:11.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spark .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.spark .v small{font-size:11.5px;font-weight:400;margin-left:6px}
+.spark .v small.up{color:var(--ok)} .spark .v small.down{color:var(--bad)}
+.note{font-size:12px;color:var(--ink-2);margin-top:10px}
 </style>
-<script>
-/* テーマ：OS の設定に追従し、ボタンで切り替えたときだけその選択を保存する */
-(function () {
-  var KEY = "qers.theme";
-  var root = document.documentElement;
-  var mq = matchMedia("(prefers-color-scheme: dark)");
-
-  var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch (e) { /* 保存できなくても動作に影響しない */ }
-  if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
-
-  function effective() {
-    var v = root.getAttribute("data-theme");
-    return (v === "light" || v === "dark") ? v : (mq.matches ? "dark" : "light");
-  }
-  function sync(btn) {
-    var dark = effective() === "dark";
-    btn.setAttribute("aria-pressed", String(dark));
-    btn.title = dark ? "ライトテーマに切り替え" : "ダークテーマに切り替え";
-  }
-  function init() {
-    var btn = document.getElementById("themeToggle");
-    if (!btn) return;
-    sync(btn);
-    btn.addEventListener("click", function () {
-      var next = effective() === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem(KEY, next); } catch (e) { /* 同上 */ }
-      sync(btn);
-    });
-    mq.addEventListener("change", function () {
-      if (!root.getAttribute("data-theme")) sync(btn);
-    });
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
-})();
-</script>
 </head>
 <body>
 <header class="app">
-  <div class="app-text">
+  <div>
     <h1>通話品質評価 集計ツール</h1>
-    <p>評価結果CSVとCallListを通話IDで突合し、期間・オペレータ単位で集計します。ファイルは端末外に送信されません。</p>
+    <p>評価結果CSVとCallListを通話IDで突合し、集計・レポート化します。ファイルは端末外に送信されません。</p>
   </div>
-  <button type="button" id="themeToggle" class="theme-btn" aria-pressed="false" aria-label="ライト/ダークを切り替え" title="テーマを切り替え">🌓</button>
+  <div class="spacer"></div>
+  <div class="seg" id="themeSeg" role="group" aria-label="テーマ">
+    <button data-theme-set="system" aria-pressed="true">システム</button>
+    <button data-theme-set="light" aria-pressed="false">ライト</button>
+    <button data-theme-set="dark" aria-pressed="false">ダーク</button>
+  </div>
 </header>
 
 <div class="wrap">
+  <div class="gfilter" id="gfilter" hidden>
+    <div class="gfrow">
+      <div class="field"><label>期間 開始</label><input type="date" id="gFrom"></div>
+      <div class="field"><label>期間 終了</label><input type="date" id="gTo"></div>
+      <div class="spacer"></div>
+      <span class="gcount" id="gCount"></span>
+      <button class="btn sm" id="gAdd">＋ 条件を追加</button>
+      <button class="btn sm" id="gClear">クリア</button>
+    </div>
+    <div id="gConds"></div>
+    <div class="gnote2">ここで指定した条件は、突合結果・集計・個人レポート・プロジェクトレポートのすべてに適用されます。</div>
+  </div>
+
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-tab="import">1. データ取込</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="merged" disabled>2. 突合結果</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="summary" disabled>3. 集計</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="rep-op" disabled>4. 個人レポート</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="rep-pj" disabled>5. プロジェクトレポート</button>
   </div>
 
   <div class="panel">
@@ -213,11 +291,13 @@ table.grid tbody tr:hover{background:var(--chip)}
       <details class="help">
         <summary>突合のしくみ</summary>
         <ul>
+          <li>取り込んだCSVの種類は自動判定しますが、各行の「種類」から手動で切り替えられます。</li>
           <li>評価結果CSVは「通話開始日時」を含む行をヘッダ行として認識し、「評価ラベル」列の右隣から右端までを評価項目として取り込みます。</li>
           <li>「対象通話品質評価テンプレート情報」行の「N点からの加点／減点」を読み取り、<b>N点を基準点</b>、加点／減点をテンプレートの種別として扱います。減点テンプレートの評価項目はマイナス値として集計します。</li>
           <li><b>{テンプレート名}_合計点数</b>＝評価項目の合計（基準点からの増減）。<b>{テンプレート名}_評価得点</b>＝基準点に増減を加えたCSV上の得点。<b>全体_合計点数</b>＝全テンプレートの増減の合計です。</li>
           <li>評価結果CSVの並び順は取込一覧のドラッグで変更でき、その順に列が並びます。</li>
           <li>CallListは通話IDで突合します。突合する列は上の一覧で選択できます。</li>
+          <li>プロジェクトは通話単位で決まります。CallListがあればその「プロジェクト」列を、無ければ評価結果CSVの「対象プロジェクト」を使います。</li>
         </ul>
       </details>
     </section>
@@ -242,8 +322,6 @@ table.grid tbody tr:hover{background:var(--chip)}
             <option value="year">年</option>
           </select>
         </div>
-        <div class="field"><label>期間 開始</label><input type="date" id="dateFrom"></div>
-        <div class="field"><label>期間 終了</label><input type="date" id="dateTo"></div>
         <div class="field">
           <label>グループ軸</label>
           <div class="checks" style="height:28px">
@@ -256,11 +334,70 @@ table.grid tbody tr:hover{background:var(--chip)}
       <div class="stats" id="summaryStats"></div>
       <div id="summaryGrid" style="margin-top:14px"></div>
     </section>
+
+    <!-- ===================== 個人レポート ===================== -->
+    <section id="tab-rep-op" hidden>
+      <div class="filterbar">
+        <div class="field"><label>オペレータ</label><select id="opSubject"></select></div>
+        <div class="field"><label>プロジェクト</label><select id="opProject"></select></div>
+        <div class="field"><label>推移の単位</label>
+          <select id="opUnit">
+            <option value="day">日</option><option value="week">週</option>
+            <option value="month" selected>月</option><option value="quarter">四半期</option><option value="year">年</option>
+          </select>
+        </div>
+      </div>
+      <div id="opReport"></div>
+    </section>
+
+    <!-- ===================== プロジェクトレポート ===================== -->
+    <section id="tab-rep-pj" hidden>
+      <div class="filterbar">
+        <div class="field"><label>プロジェクト</label><select id="pjSubject"></select></div>
+        <div class="field"><label>比較対象</label>
+          <select id="pjBaseline">
+            <option value="allpj">全プロジェクト平均</option>
+            <option value="prev">前の同じ長さの期間</option>
+            <option value="alltime">全期間平均</option>
+          </select>
+        </div>
+        <div class="field"><label>推移の単位</label>
+          <select id="pjUnit">
+            <option value="day">日</option><option value="week">週</option>
+            <option value="month" selected>月</option><option value="quarter">四半期</option><option value="year">年</option>
+          </select>
+        </div>
+      </div>
+      <div id="pjReport"></div>
+    </section>
   </div>
 </div>
 
+<div class="tip" id="tip"></div>
+
 <script>
 "use strict";
+
+/* ============================================================
+   テーマ切替
+   ============================================================ */
+
+const THEME_KEY = "cq-theme";
+
+function applyTheme(mode){
+  if (mode === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", mode);
+  document.querySelectorAll("#themeSeg button").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.themeSet === mode)));
+  try { localStorage.setItem(THEME_KEY, mode); } catch(e){}
+}
+(function initTheme(){
+  let saved = "system";
+  try { saved = localStorage.getItem(THEME_KEY) || "system"; } catch(e){}
+  applyTheme(["system","light","dark"].includes(saved) ? saved : "system");
+  document.querySelectorAll("#themeSeg button").forEach(b =>
+    b.addEventListener("click", () => { applyTheme(b.dataset.themeSet); redrawCharts(); }));
+})();
 
 /* ============================================================
    CSV 入出力
@@ -361,10 +498,23 @@ function fmtNum(v){
   if (typeof v !== "number") return String(v);
   return Number.isInteger(v) ? String(v) : v.toFixed(2);
 }
+const fmt1 = v => (v === null || v === undefined || !Number.isFinite(v)) ? "—" : v.toFixed(1);
+const fmtSigned = v => {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+  const r = Math.round(v * 10) / 10;              // 表示桁で丸めてから符号を決める
+  return (r > 0 ? "+" : r < 0 ? "−" : "±") + Math.abs(r).toFixed(1);
+};
 
 function escapeHtml(s){
   return String((s === null || s === undefined) ? "" : s)
     .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// 「1-1.挨拶マナー」→「1-1」。レーダーの軸ラベル用の短縮名
+function shortLabel(name){
+  const m = String(name).match(/^\s*([0-9]+[-ーｰ－‐]?[0-9]*)\s*[.．、]/);
+  if (m) return m[1].replace(/[ーｰ－‐]/g, "-");
+  return String(name).length > 6 ? String(name).slice(0, 6) + "…" : String(name);
 }
 
 /* ============================================================
@@ -417,8 +567,7 @@ function parseEvalCsv(name, rows){
       if (cells[c].indexOf("減点") >= 0){ sign = -1; kind = "減点"; break; }
       if (cells[c].indexOf("加点") >= 0){ sign =  1; kind = "加点"; break; }
     }
-    // 「N点」表記（例：0点 からの 加点 ／ 100点 からの 減点）
-    for (const cell of cells){
+    for (const cell of cells){                       // 「N点」表記（0点 からの 加点 など）
       const m = cell.match(/^([+-]?\d+(?:\.\d+)?)\s*点$/);
       if (m){ baseScore = Number(m[1]); baseFound = true; break; }
     }
@@ -431,15 +580,20 @@ function parseEvalCsv(name, rows){
 
   let lastCol = header.length - 1;
   while (lastCol >= 0 && header[lastCol] === "") lastCol--;
+  // 「評価ラベル」より右をすべて候補として持っておき、どれを点数列とするかは後から選べるようにする
   const detailCols = [];
   for (let c = cLabel + 1; c <= lastCol; c++) detailCols.push(c);
   if (!detailCols.length) throw new Error("評価項目列が見つかりません。");
 
+  // 末尾の「合計」列は総計なので、既定では点数列から外しておく
+  let lastItem = detailCols.length - 1;
+  while (lastItem >= 0 && /^(合計|総合計|合計点|合計点数|total)$/i.test(header[detailCols[lastItem]])) lastItem--;
+
   const cStart = idx("通話開始日時"), cDur = idx("通話時間"),
         cDir = idx("通話の向き"), cTag = idx("通話タグ"), cScore = idx("評価得点");
 
-  const items = detailCols.map(c => header[c]);
-  const byId = new Map();
+  const candidates = detailCols.map(c => header[c]);
+  const recAll = new Map();
   for (let r = headerRow + 1; r < rows.length; r++){
     const row = rows[r];
     const callId = t(row[cId]);
@@ -449,7 +603,7 @@ function parseEvalCsv(name, rows){
       if (n !== null) return n * sign;
       return t(row[c]) === "" ? 0 : t(row[c]);
     });
-    byId.set(callId, {
+    recAll.set(callId, {
       operator:  t(row[cOp]),
       label:     t(row[cLabel]),
       score:     cScore >= 0 ? toNumber(row[cScore]) : null,
@@ -461,24 +615,39 @@ function parseEvalCsv(name, rows){
     });
   }
 
-  // 基準点の表記が無い場合は 評価得点 と評価項目合計から逆算
-  if (!baseFound){
-    for (const rec of byId.values()){
+  const d = {name, kind, sign, baseFound, baseScore, project, template,
+             candidates, recAll, count: recAll.size,
+             itemSel: new Set(candidates.slice(0, lastItem + 1))};
+  applyItemSelection(d);
+  return d;
+}
+
+// 選択された列だけを評価項目（点数列）として採用し直す
+function applyItemSelection(d){
+  const keep = d.candidates.map(n => d.itemSel.has(n));
+  d.items = d.candidates.filter((n, i) => keep[i]);
+  d.byId = new Map();
+  for (const [id, rec] of d.recAll)
+    d.byId.set(id, Object.assign({}, rec, {values: rec.values.filter((v, i) => keep[i])}));
+
+  // 基準点の表記が無いCSVは、採用した列の合計と評価得点から基準点を割り出す
+  if (!d.baseFound){
+    d.baseScore = 0;
+    for (const rec of d.byId.values()){
       if (rec.score === null) continue;
       let sum = 0;
       for (const v of rec.values) if (typeof v === "number") sum += v;
-      baseScore = rec.score - sum;
+      d.baseScore = rec.score - sum;
       break;
     }
   }
-
-  return {name, kind, sign, baseScore, project, template, items, byId, count: byId.size};
 }
 
 function parseCallListCsv(name, rows){
+  if (!rows.length) throw new Error("空のCSVです。");
   const header = rows[0].map(t);
   const cId = header.indexOf("通話ID");
-  if (cId < 0) throw new Error("CallListに「通話ID」列が見つかりません。");
+  if (cId < 0) throw new Error("CallListとして読むには1行目に「通話ID」列が必要です。");
   const cols = header.map((h, i) => ({name:h, i})).filter(x => x.i !== cId && x.name !== "");
   const byId = new Map();
   for (let r = 1; r < rows.length; r++){
@@ -497,6 +666,25 @@ const TEXT_OPS = [
   ["ne", "一致しない"], ["empty", "空"], ["notempty", "空でない"]
 ];
 
+// 1つの条件が行に当てはまるか。グリッドの列フィルタと共通フィルタで同じ判定を使う
+function matchCondition(value, type, f){
+  if (type === "number"){
+    const n = (typeof value === "number") ? value : toNumber(value);
+    if (f.min !== null && f.min !== undefined && (n === null || n < f.min)) return false;
+    if (f.max !== null && f.max !== undefined && (n === null || n > f.max)) return false;
+    return true;
+  }
+  const str = t(value), sl = str.toLowerCase(), q = (f.q || "").toLowerCase();
+  switch (f.op){
+    case "empty":       return str === "";
+    case "notempty":    return str !== "";
+    case "eq":          return !q || sl === q;
+    case "ne":          return !q || sl !== q;
+    case "notcontains": return !q || !sl.includes(q);
+    default:            return !q || sl.includes(q);
+  }
+}
+
 class Grid {
   constructor(rootEl, opts){
     this.root = rootEl;
@@ -514,7 +702,7 @@ class Grid {
         '<button class="btn primary gexport">CSVで保存</button>' +
       '</div>' +
       '<div class="tablebox"><table class="grid"><thead></thead><tbody></tbody></table></div>' +
-      '<div class="hint gnote">見出しをクリックすると 昇順 → 降順 → 既定 の順に並べ替わります。見出しをドラッグすると列を移動できます。</div>';
+      '<div class="hint gnote"></div>';
 
     this.elSearch = this.root.querySelector(".gsearch");
     this.elCount  = this.root.querySelector(".gcount");
@@ -558,24 +746,8 @@ class Grid {
       }
       if (!hit) return false;
     }
-    for (const [i, f] of this.filters){
-      const v = row[i];
-      if (this.columns[i].type === "number"){
-        const n = (typeof v === "number") ? v : toNumber(v);
-        if (f.min !== null && f.min !== undefined && (n === null || n < f.min)) return false;
-        if (f.max !== null && f.max !== undefined && (n === null || n > f.max)) return false;
-      } else {
-        const s = t(v), sl = s.toLowerCase(), q = (f.q || "").toLowerCase();
-        switch (f.op){
-          case "empty":       if (s !== "") return false; break;
-          case "notempty":    if (s === "") return false; break;
-          case "eq":          if (q && sl !== q) return false; break;
-          case "ne":          if (q && sl === q) return false; break;
-          case "notcontains": if (q && sl.includes(q)) return false; break;
-          default:            if (q && !sl.includes(q)) return false;
-        }
-      }
-    }
+    for (const [i, f] of this.filters)
+      if (!matchCondition(row[i], this.columns[i].type, f)) return false;
     return true;
   }
 
@@ -706,7 +878,19 @@ const state = {
   clSelected: null,   // Set<string> CallList の突合対象列名
   merged: null,
   gridMerged: null,
-  gridSummary: null
+  gridSummary: null,
+  opTrendMetric: null,
+  pjTrendMetric: null,
+  opRadarItems: null,   // レーダーに表示する評価項目（列インデックスのSet）
+  pjRadarItems: null,
+  opItemSort: null,     // 評価項目一覧の並べ替え {k, dir}
+  pjItemSort: null,
+  gConds: [],           // 全タブ共通フィルタの条件 [{col, op, q, min, max}]
+  gUniverse: null,      // 条件のみ適用した行（期間は未適用）
+  gRows: null,          // 条件＋期間を適用した行
+  dirty: {},            // タブごとの再描画の要否
+  opRadarMeasure: "raw",  // レーダーと一覧の指標 raw=素点 / t=偏差値 / pct=達成度
+  pjRadarMeasure: "raw"
 };
 
 const evalFiles = () => state.files.filter(f => f.kind === "eval" && f.data);
@@ -714,8 +898,6 @@ const callListFile = () => state.files.find(f => f.kind === "calllist" && f.data
 
 // 評価結果側の情報を採用するため、突合対象から常に除外する CallList 列
 const CL_EXCLUDED = new Set(["通話開始日時","通話時間","通話タグ","プロジェクト","オペレータ","オペレータID","向き"]);
-
-// CallList のうち突合対象として選択できる列
 const clSelectableCols = cl => cl.data.cols.filter(c => !CL_EXCLUDED.has(c.name));
 
 /* ============================================================
@@ -747,6 +929,17 @@ function buildMerged(){
   const afterOp = ids.length;
   if (clInnerJoin && cl) ids = ids.filter(id => cl.data.byId.has(id));
   const afterCl = ids.length;
+
+  // プロジェクトは通話単位で決める。CallListがあればその値を優先する
+  const clProjectCol = cl ? cl.data.header.indexOf("プロジェクト") : -1;
+  const projOf = id => {
+    if (clProjectCol >= 0){
+      const cr = cl.data.byId.get(id);
+      if (cr){ const v = t(cr[clProjectCol]); if (v) return v; }
+    }
+    for (const f of evals){ if (f.data.byId.has(id)) return f.data.project; }
+    return "";
+  };
 
   const columns = [];
   const push = (name, type, group) => { columns.push({name, type, group}); return columns.length - 1; };
@@ -804,7 +997,7 @@ function buildMerged(){
 
     row[0] = id;
     row[1] = opOf(id);
-    row[2] = evals[0].data.project;
+    row[2] = projOf(id);
     row[3] = base ? base.start : "";
     row[4] = base ? base.duration : null;
     row[5] = base ? base.direction : "";
@@ -855,14 +1048,138 @@ function buildMerged(){
     meta:{
       beforeCommon, afterCommon, afterOp, afterCl,
       dateIdx:3, operatorIdx:1, projectIdx:2,
-      totalColIdx, overallIdx, scoreColIdx, detailColIdx: detailColIdx.flat(),
+      totalColIdx, overallIdx, scoreColIdx, labelColIdx,
+      detailColIdx, detailFlat: detailColIdx.flat(),
+      scoreColSet: new Set([...totalColIdx, overallIdx, ...scoreColIdx, ...detailColIdx.flat()]),
+      templates: evals.map(f => ({template:f.data.template, kind:f.data.kind, base:f.data.baseScore, items:f.data.items.length})),
       templateCount: evals.length
     }
   };
 }
 
 /* ============================================================
-   集計
+   全タブ共通フィルタ
+   ============================================================ */
+
+const gFrom = () => $("gFrom").value;
+const gTo   = () => $("gTo").value;
+
+// 条件のみ適用（期間は含めない）。レポートの「全期間平均」などの母集団になる
+function applyConditions(rows){
+  const m = state.merged;
+  if (!state.gConds.length) return rows;
+  return rows.filter(r => state.gConds.every(f => matchCondition(r[f.col], m.columns[f.col].type, f)));
+}
+
+function applyPeriod(rows){
+  const m = state.merged;
+  const from = gFrom(), to = gTo();
+  if (!from && !to) return rows;
+  const fromD = from ? new Date(from + "T00:00:00") : null;
+  const toD   = to   ? new Date(to   + "T23:59:59") : null;
+  return rows.filter(r => inRange(r, m.meta, fromD, toD));
+}
+
+function recomputeFilter(){
+  const m = state.merged;
+  if (!m){ state.gUniverse = null; state.gRows = null; return; }
+  state.gUniverse = applyConditions(m.rows);
+  state.gRows     = applyPeriod(state.gUniverse);
+  $("gCount").textContent = "該当 " + state.gRows.length + " / " + m.rows.length + " 件";
+}
+
+// 条件が変わったら全タブを作り直し対象にし、今見ているタブだけ即描き直す
+function onFilterChange(){
+  recomputeFilter();
+  populateReportSelectors(false);   // 絞り込みで消えたオペレータ／プロジェクトを一覧から外す
+  state.dirty = {merged:true, summary:true, "rep-op":true, "rep-pj":true};
+  refreshActiveTab();
+}
+
+function refreshActiveTab(){
+  if (!state.merged) return;
+  const name = currentTab();
+  if (!state.dirty[name]) return;
+  state.dirty[name] = false;
+  if (name === "merged"){
+    state.gridMerged.setData(state.merged.columns, state.gRows, true);
+    renderMergedStats();
+  } else if (name === "summary"){
+    renderSummary();
+  } else if (name === "rep-op"){
+    renderReport("op");
+  } else if (name === "rep-pj"){
+    renderReport("pj");
+  }
+}
+
+function condColOptions(selected){
+  const m = state.merged;
+  const groups = new Map();
+  m.columns.forEach((c, i) => {
+    if (m.meta.scoreColSet.has(i)) return;   // 点数列は絞り込みの対象にしない
+    if (i === m.meta.dateIdx) return;        // 通話開始日時は上の期間指定と同じなので出さない
+    const g = c.group || "その他";
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push([i, c.name]);
+  });
+  return [...groups].map(([g, list]) =>
+    '<optgroup label="' + escapeHtml(g) + '">' +
+    list.map(([i, n]) => '<option value="' + i + '"' + (i === selected ? " selected" : "") + ">" +
+      escapeHtml(n) + "</option>").join("") + "</optgroup>").join("");
+}
+
+function renderConds(){
+  const m = state.merged;
+  if (!m) return;
+  const host = $("gConds");
+  host.innerHTML = state.gConds.map((f, k) => {
+    const c = m.columns[f.col];
+    const ctrl = c.type === "number"
+      ? '<input class="gnum gmin" type="text" inputmode="decimal" placeholder="≧" value="' + escapeHtml(f.min ?? "") + '">' +
+        '<input class="gnum gmax" type="text" inputmode="decimal" placeholder="≦" value="' + escapeHtml(f.max ?? "") + '">'
+      : '<select class="gop">' + TEXT_OPS.map(o =>
+          '<option value="' + o[0] + '"' + ((f.op || "contains") === o[0] ? " selected" : "") + ">" +
+          o[1] + "</option>").join("") + "</select>" +
+        '<input class="gq" type="text" placeholder="値" value="' + escapeHtml(f.q || "") + '">';
+    return '<div class="gcond" data-k="' + k + '"><select class="gcol">' + condColOptions(f.col) + "</select>" +
+      ctrl + '<button class="btn sm gdel" title="この条件を削除">×</button></div>';
+  }).join("");
+
+  host.querySelectorAll(".gcond").forEach(row => {
+    const k = +row.dataset.k, f = state.gConds[k];
+    row.querySelector(".gcol").addEventListener("change", e => {
+      f.col = +e.target.value;
+      f.q = ""; f.op = "contains"; f.min = null; f.max = null;   // 列が変われば条件は作り直し
+      renderConds(); onFilterChange();
+    });
+    const q  = row.querySelector(".gq"),  op = row.querySelector(".gop");
+    const mn = row.querySelector(".gmin"), mx = row.querySelector(".gmax");
+    if (q)  q.addEventListener("input",   () => { f.q = q.value; f.op = f.op || "contains"; onFilterChange(); });
+    if (op) op.addEventListener("change", () => { f.op = op.value; onFilterChange(); });
+    if (mn) mn.addEventListener("input",  () => { f.min = toNumber(mn.value); onFilterChange(); });
+    if (mx) mx.addEventListener("input",  () => { f.max = toNumber(mx.value); onFilterChange(); });
+    row.querySelector(".gdel").addEventListener("click", () => {
+      state.gConds.splice(k, 1); renderConds(); onFilterChange();
+    });
+  });
+}
+
+$("gAdd").addEventListener("click", () => {
+  if (!state.merged) return;
+  const firstCol = state.merged.columns.findIndex((c, i) => !state.merged.meta.scoreColSet.has(i));
+  state.gConds.push({col: Math.max(0, firstCol), op:"contains", q:"", min:null, max:null});
+  renderConds();
+});
+$("gClear").addEventListener("click", () => {
+  state.gConds = [];
+  $("gFrom").value = ""; $("gTo").value = "";
+  renderConds(); onFilterChange();
+});
+["gFrom","gTo"].forEach(id => $(id).addEventListener("change", onFilterChange));
+
+/* ============================================================
+   集計（3. 集計タブ）
    ============================================================ */
 
 function buildSummary(){
@@ -874,33 +1191,25 @@ function buildSummary(){
   const byOp      = $("dimOperator").checked;
   const byProject = $("dimProject").checked;
   const withItems = $("optDetails").checked;
-  const from = $("dateFrom").value, to = $("dateTo").value;
 
-  // 集計対象は評価結果に関する数値列のみ
   const metricIdx = [...meta.totalColIdx, meta.overallIdx, ...meta.scoreColIdx];
-  if (withItems) metricIdx.push(...meta.detailColIdx);
+  if (withItems) metricIdx.push(...meta.detailFlat);
 
   const dims = [];
   if (unit !== "none") dims.push("期間");
   if (byOp) dims.push("オペレータ名");
   if (byProject) dims.push("プロジェクト");
 
-  const fromD = from ? new Date(from + "T00:00:00") : null;
-  const toD   = to   ? new Date(to   + "T23:59:59") : null;
-
   const groups = new Map();
-  let used = 0, skipped = 0;
+  let used = 0;
 
-  for (const r of m.rows){
+  for (const r of (state.gRows || m.rows)){
     const d = parseDateTime(r[meta.dateIdx]);
-    if (fromD || toD){
-      if (!d || (fromD && d < fromD) || (toD && d > toD)){ skipped++; continue; }
-    }
     const parts = [];
     if (unit !== "none") parts.push(periodKey(d, unit));
     if (byOp) parts.push(t(r[meta.operatorIdx]));
     if (byProject) parts.push(t(r[meta.projectIdx]));
-    const key = parts.join("");
+    const key = parts.join("\u0001");
 
     let g = groups.get(key);
     if (!g){
@@ -932,16 +1241,885 @@ function buildSummary(){
     return 0;
   });
 
-  return {columns, rows, used, skipped, groupCount:groups.size, metricCount:metricIdx.length};
+  return {columns, rows, used, groupCount:groups.size, metricCount:metricIdx.length};
+}
+
+/* ============================================================
+   チャート共通
+   ============================================================ */
+
+const SERIES = ["var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)","var(--s6)","var(--s7)","var(--s8)"];
+const SVGNS = "http://www.w3.org/2000/svg";
+const tipEl = $("tip");
+
+function el(tag, attrs, parent){
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) if (attrs[k] !== null && attrs[k] !== undefined) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function showTip(html, ev){
+  tipEl.innerHTML = html;
+  tipEl.style.display = "block";
+  const r = tipEl.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > window.innerWidth - 8)  x = ev.clientX - r.width - 14;
+  if (y + r.height > window.innerHeight - 8) y = ev.clientY - r.height - 14;
+  tipEl.style.left = Math.max(8, x) + "px";
+  tipEl.style.top  = Math.max(8, y) + "px";
+}
+const hideTip = () => { tipEl.style.display = "none"; };
+document.addEventListener("scroll", hideTip, true);
+
+function tipRows(title, rows){
+  return '<div class="tt">' + escapeHtml(title) + "</div>" +
+    rows.map(r =>
+      '<div class="tr"><span class="sw" style="background:' + r.color + '"></span>' +
+      '<span class="tn">' + escapeHtml(r.name) + '</span>' +
+      '<span class="tv">' + escapeHtml(r.value) + "</span></div>").join("");
+}
+
+function legendHtml(items, shape){
+  return '<div class="legend">' + items.map(it =>
+    '<span class="it"><span class="sw' + (shape === "box" ? " box" : "") + '" style="background:' + it.color + '"></span>' +
+    escapeHtml(it.name) + "</span>").join("") + "</div>";
+}
+
+// 再描画が必要なチャートを登録しておき、テーマ変更時に呼び直す
+const chartRedraws = [];
+function redrawCharts(){ for (const fn of chartRedraws.slice()) { try { fn(); } catch(e){} } }
+
+/* ---------- レーダーチャート ---------- */
+function radarChart(container, axes, series, opts){
+  opts = opts || {};
+  const W = opts.width || 460, H = opts.height || 460;
+  const cx = W/2, cy = H/2 + 4, R = Math.min(W, H)/2 - (opts.pad || 66);
+  const n = axes.length;
+  container.innerHTML = "";
+  if (!n){ container.innerHTML = '<div class="empty">表示できる評価項目がありません</div>'; return; }
+
+  const svg = el("svg", {class:"viz", viewBox:"0 0 " + W + " " + H, role:"img"}, container);
+  const ang = i => (-Math.PI/2) + (2*Math.PI*i/n);
+  const pt = (i, v) => [cx + Math.cos(ang(i))*R*v, cy + Math.sin(ang(i))*R*v];
+
+  // グリッド（実線・ヘアライン）。基準のリングだけ少し強く描く
+  [0.25, 0.5, 0.75, 1].forEach((lv, li) => {
+    const d = axes.map((a,i) => { const p = pt(i, lv); return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ") + "Z";
+    const ref = opts.refLevel === lv;
+    el("path", {d, style:"fill:none;stroke:var(--" + (ref ? "axis" : "grid") + ");stroke-width:1"}, svg);
+    if (opts.levelLabels && opts.levelLabels[li])
+      el("text", {x:cx - 5, y:cy - R*lv + 3, "text-anchor":"end",
+        style:"font-size:9.5px;fill:var(--ink-3);font-variant-numeric:tabular-nums"}, svg)
+        .textContent = opts.levelLabels[li];
+  });
+  axes.forEach((a,i) => {
+    const p = pt(i, 1);
+    el("line", {x1:cx, y1:cy, x2:p[0], y2:p[1], style:"stroke:var(--grid);stroke-width:1"}, svg);
+  });
+
+  // 素点表示のときの 0点 のような、目盛と別に引く基準リング
+  if (opts.extraRing){
+    const lv = opts.extraRing.level;
+    const d = axes.map((a,i) => { const q = pt(i, lv); return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }).join(" ") + "Z";
+    el("path", {d, style:"fill:none;stroke:var(--axis);stroke-width:1"}, svg);
+    el("text", {x:cx - 5, y:cy - R*lv + 3, "text-anchor":"end",
+      style:"font-size:9.5px;fill:var(--ink-3);font-variant-numeric:tabular-nums"}, svg)
+      .textContent = opts.extraRing.label;
+  }
+
+  // 系列
+  series.forEach(s => {
+    const d = axes.map((a,i) => { const p = pt(i, s.values[i] ?? 0); return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ") + "Z";
+    el("path", {d, style:"fill:" + s.color + ";fill-opacity:.10;stroke:" + s.color + ";stroke-width:2;stroke-linejoin:round"}, svg);
+    if (n <= 12){
+      axes.forEach((a,i) => {
+        const p = pt(i, s.values[i] ?? 0);
+        el("circle", {cx:p[0], cy:p[1], r:4, style:"fill:" + s.color + ";stroke:var(--panel);stroke-width:2"}, svg);
+      });
+    }
+  });
+
+  // 軸ラベル（短縮名）＋ ホバーの当たり判定
+  axes.forEach((a,i) => {
+    const p = pt(i, 1.12);
+    const c = Math.cos(ang(i));
+    el("text", {
+      x:p[0], y:p[1] + 4,
+      "text-anchor": c > .25 ? "start" : c < -.25 ? "end" : "middle",
+      style:"font-size:10.5px;fill:var(--ink-3)"
+    }, svg).textContent = a.short;
+
+    const hp = pt(i, 1);
+    const hit = el("circle", {cx:hp[0], cy:hp[1], r:16, style:"fill:transparent;cursor:pointer"}, svg);
+    const rows = opts.axisTip ? opts.axisTip(i)
+      : series.map(s => ({color:s.color, name:s.name, value:fmt1(s.raw[i])}));
+    const move = ev => showTip(tipRows(a.name,
+      rows.concat(opts.onAxisClick ? [{color:"transparent", name:"クリックで推移を表示", value:""}] : [])), ev);
+    hit.addEventListener("pointermove", move);
+    hit.addEventListener("pointerenter", move);
+    hit.addEventListener("pointerleave", hideTip);
+    if (opts.onAxisClick) hit.addEventListener("click", () => { hideTip(); opts.onAxisClick(a.idx, a.name); });
+  });
+}
+
+/* ---------- 折れ線（推移） ---------- */
+function lineChart(container, labels, series, opts){
+  opts = opts || {};
+  container.innerHTML = "";
+  if (!labels.length){ container.innerHTML = '<div class="empty">対象期間にデータがありません</div>'; return; }
+
+  const W = opts.width || 740, H = opts.height || 300;
+  const padL = 50, padR = 18, padT = 14, padB = 40;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  let vmin = Infinity, vmax = -Infinity;
+  for (const s of series) for (const v of s.values)
+    if (v !== null && Number.isFinite(v)){ if (v < vmin) vmin = v; if (v > vmax) vmax = v; }
+  if (vmin === Infinity){ container.innerHTML = '<div class="empty">対象期間にデータがありません</div>'; return; }
+  if (vmin === vmax){ vmin -= 1; vmax += 1; }
+  const span = vmax - vmin;
+  vmin -= span * .12; vmax += span * .12;
+
+  const x = i => padL + (labels.length === 1 ? plotW/2 : plotW * i/(labels.length-1));
+  const y = v => padT + plotH - (v - vmin)/(vmax - vmin) * plotH;
+
+  const svg = el("svg", {class:"viz", viewBox:"0 0 " + W + " " + H, role:"img"}, container);
+
+  // Y軸グリッド（実線ヘアライン）＋ 目盛
+  const ticks = 4;
+  for (let k = 0; k <= ticks; k++){
+    const v = vmin + (vmax - vmin) * k/ticks, yy = y(v);
+    el("line", {x1:padL, y1:yy, x2:W - padR, y2:yy, style:"stroke:var(--grid);stroke-width:1"}, svg);
+    el("text", {x:padL - 8, y:yy + 4, "text-anchor":"end",
+      style:"font-size:10.5px;fill:var(--ink-3);font-variant-numeric:tabular-nums"}, svg).textContent = v.toFixed(1);
+  }
+  el("line", {x1:padL, y1:padT + plotH, x2:W - padR, y2:padT + plotH, style:"stroke:var(--axis);stroke-width:1"}, svg);
+
+  // X軸ラベル（混み合うときは間引く）
+  const step = Math.ceil(labels.length / Math.max(2, Math.floor(plotW / 78)));
+  labels.forEach((lb, i) => {
+    if (i % step && i !== labels.length - 1) return;
+    el("text", {x:x(i), y:H - padB + 16, "text-anchor":"middle", style:"font-size:10.5px;fill:var(--ink-3)"}, svg)
+      .textContent = lb;
+  });
+
+  // 系列
+  series.forEach(s => {
+    let d = "", open = false;
+    s.values.forEach((v, i) => {
+      if (v === null || !Number.isFinite(v)){ open = false; return; }
+      d += (open ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1) + " ";
+      open = true;
+    });
+    if (d) el("path", {d, style:"fill:none;stroke:" + s.color + ";stroke-width:2;stroke-linejoin:round;stroke-linecap:round" +
+      (s.dim ? ";opacity:.75" : "")}, svg);
+    s.values.forEach((v, i) => {
+      if (v === null || !Number.isFinite(v)) return;
+      el("circle", {cx:x(i), cy:y(v), r:4, style:"fill:" + s.color + ";stroke:var(--panel);stroke-width:2"}, svg);
+    });
+    // 末尾の直接ラベル。2本が収束したとき重なるので、比較線にはラベルを付けない
+    if (!s.dim){
+      const i = s.values.length - 1, v = s.values[i];
+      if (v !== null && Number.isFinite(v))
+        el("text", {x:x(i) + 8, y:y(v) + 4, style:"font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums"}, svg)
+          .textContent = fmt1(v);
+    }
+  });
+
+  // クロスヘア＋ツールチップ
+  const cross = el("line", {x1:0, y1:padT, x2:0, y2:padT + plotH,
+    style:"stroke:var(--axis);stroke-width:1;visibility:hidden"}, svg);
+  const overlay = el("rect", {x:padL, y:padT, width:plotW, height:plotH, style:"fill:transparent"}, svg);
+  const onMove = ev => {
+    const box = svg.getBoundingClientRect();
+    const px = (ev.clientX - box.left) / box.width * W;
+    let best = 0, bd = Infinity;
+    labels.forEach((lb, i) => { const d2 = Math.abs(x(i) - px); if (d2 < bd){ bd = d2; best = i; } });
+    cross.setAttribute("x1", x(best)); cross.setAttribute("x2", x(best));
+    cross.style.visibility = "visible";
+    showTip(tipRows(labels[best], series.map(s => ({
+      color:s.color, name:s.name, value:fmt1(s.values[best])
+    }))), ev);
+  };
+  overlay.addEventListener("pointermove", onMove);
+  overlay.addEventListener("pointerenter", onMove);
+  overlay.addEventListener("pointerleave", () => { cross.style.visibility = "hidden"; hideTip(); });
+}
+
+/* ---------- スパークライン（小さな倍数表示） ---------- */
+function sparkline(values, baseline){
+  const W = 160, H = 34;
+  const vals = values.filter(v => v !== null && Number.isFinite(v));
+  const bvals = (baseline || []).filter(v => v !== null && Number.isFinite(v));
+  if (!vals.length) return '<svg class="viz" viewBox="0 0 ' + W + " " + H + '"></svg>';
+  let mn = Math.min(...vals, ...bvals), mx = Math.max(...vals, ...bvals);
+  if (mn === mx){ mn -= 1; mx += 1; }
+  const x = i => values.length === 1 ? W/2 : (W - 4) * i/(values.length - 1) + 2;
+  const y = v => H - 4 - (v - mn)/(mx - mn) * (H - 8);
+  const path = arr => {
+    let d = "", open = false;
+    arr.forEach((v, i) => {
+      if (v === null || !Number.isFinite(v)){ open = false; return; }
+      d += (open ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1) + " "; open = true;
+    });
+    return d;
+  };
+  let s = '<svg class="viz" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" style="height:34px">';
+  if (bvals.length) s += '<path d="' + path(baseline) + '" style="fill:none;stroke:var(--ink-3);stroke-width:1.5;opacity:.55"/>';
+  s += '<path d="' + path(values) + '" style="fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>';
+  for (let i = values.length - 1; i >= 0; i--){
+    if (values[i] !== null && Number.isFinite(values[i])){
+      s += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(values[i]).toFixed(1) +
+           '" r="3" style="fill:var(--s1);stroke:var(--panel-2);stroke-width:2"/>';
+      break;
+    }
+  }
+  return s + "</svg>";
+}
+
+/* ============================================================
+   レポートのデータ組み立て
+   ============================================================ */
+
+function avgOf(rows, idxList){
+  const sum = new Map(), cnt = new Map();
+  for (const i of idxList){ sum.set(i, 0); cnt.set(i, 0); }
+  for (const r of rows) for (const i of idxList){
+    const v = r[i];
+    if (typeof v === "number" && Number.isFinite(v)){ sum.set(i, sum.get(i) + v); cnt.set(i, cnt.get(i) + 1); }
+  }
+  const out = new Map();
+  for (const i of idxList) out.set(i, cnt.get(i) ? sum.get(i)/cnt.get(i) : null);
+  return out;
+}
+
+function inRange(r, meta, fromD, toD){
+  if (!fromD && !toD) return true;
+  const d = parseDateTime(r[meta.dateIdx]);
+  if (!d) return false;
+  if (fromD && d < fromD) return false;
+  if (toD && d > toD) return false;
+  return true;
+}
+
+function periodSeries(rows, meta, idxList, unit){
+  const buckets = new Map();
+  for (const r of rows){
+    const key = periodKey(parseDateTime(r[meta.dateIdx]), unit);
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(r);
+  }
+  const labels = [...buckets.keys()].sort((a,b) => a.localeCompare(b, "ja"));
+  const byIdx = new Map();
+  for (const i of idxList) byIdx.set(i, []);
+  const counts = [];
+  for (const lb of labels){
+    const g = buckets.get(lb);
+    counts.push(g.length);
+    const a = avgOf(g, idxList);
+    for (const i of idxList) byIdx.get(i).push(a.get(i));
+  }
+  return {labels, byIdx, counts};
+}
+
+// 対象/比較の両方を同じ期間・同じ指標でそろえて返す
+function buildReport(cfg){
+  const m = state.merged, meta = m.meta;
+  const fromD = cfg.from ? new Date(cfg.from + "T00:00:00") : null;
+  const toD   = cfg.to   ? new Date(cfg.to   + "T23:59:59") : null;
+
+  const scoped = (cfg.universe || m.rows).filter(r => inRange(r, meta, fromD, toD));
+  const subjectRows  = scoped.filter(cfg.subjectFilter);
+  // 比較対象は期間の外（前の期間・全期間）から取ることもある
+  const baselineRows = cfg.baselineRows ? cfg.baselineRows(cfg.universe || m.rows, scoped)
+                                        : scoped.filter(cfg.baselineFilter);
+
+  const metricIdx = [...meta.totalColIdx, meta.overallIdx, ...meta.scoreColIdx, ...meta.detailFlat];
+  return {
+    scoped, subjectRows, baselineRows,
+    subjectAvg:  avgOf(subjectRows,  metricIdx),
+    baselineAvg: avgOf(baselineRows, metricIdx),
+    subjectTrend:  periodSeries(subjectRows,  meta, metricIdx, cfg.unit),
+    baselineTrend: periodSeries(baselineRows, meta, metricIdx, cfg.unit),
+    metricIdx
+  };
+}
+
+// 同じ期間のオペレータ平均の最小〜最大を各軸のスケールにする。
+// 1通話あたりの素点の幅で正規化すると全員が中央付近に寄ってしまい、差が読めないため。
+function itemScaleByOperator(rows, meta, idxList){
+  const byOp = new Map();
+  for (const r of rows){
+    const o = t(r[meta.operatorIdx]);
+    if (!o) continue;
+    if (!byOp.has(o)) byOp.set(o, []);
+    byOp.get(o).push(r);
+  }
+  const scale = new Map();
+  for (const i of idxList) scale.set(i, {min:Infinity, max:-Infinity});
+  for (const rs of byOp.values()){
+    const a = avgOf(rs, idxList);
+    for (const i of idxList){
+      const v = a.get(i);
+      if (v === null || !Number.isFinite(v)) continue;
+      const sc = scale.get(i);
+      if (v < sc.min) sc.min = v;
+      if (v > sc.max) sc.max = v;
+    }
+  }
+  for (const i of idxList){
+    const sc = scale.get(i);
+    if (sc.min === Infinity){ sc.min = 0; sc.max = 0; }
+    if (sc.max > sc.min){                       // 端に張り付かないよう少し余白を取る
+      const pad = (sc.max - sc.min) * 0.15;
+      sc.min -= pad; sc.max += pad;
+    }
+  }
+  return scale;
+}
+
+// 評価項目ごとの標準偏差。項目によって配点の上限も点数幅も違うので、
+// 素点のままでは項目間で差の大小を比べられない。これで割って無次元にする。
+// ばらつきの取り方は全項目でそろえる（オペレータ平均のばらつき。人数が足りなければ通話単位）。
+function itemSigma(rows, meta, idxList){
+  const byOp = new Map();
+  for (const r of rows){
+    const o = t(r[meta.operatorIdx]);
+    if (!o) continue;
+    if (!byOp.has(o)) byOp.set(o, []);
+    byOp.get(o).push(r);
+  }
+  const useOperators = byOp.size >= 3;
+  const sd = vals => {
+    if (vals.length < 2) return null;
+    const mu = vals.reduce((a,b) => a + b, 0) / vals.length;
+    const v  = vals.reduce((a,b) => a + (b - mu) * (b - mu), 0) / (vals.length - 1);
+    return Math.sqrt(v);
+  };
+  const out = new Map();
+  if (useOperators){
+    const opAvgs = [...byOp.values()].map(rs => avgOf(rs, idxList));
+    for (const i of idxList)
+      out.set(i, sd(opAvgs.map(a => a.get(i)).filter(v => v !== null && Number.isFinite(v))));
+  } else {
+    for (const i of idxList){
+      const vals = [];
+      for (const r of rows){ const v = r[i]; if (typeof v === "number" && Number.isFinite(v)) vals.push(v); }
+      out.set(i, sd(vals));
+    }
+  }
+  for (const i of idxList){ const v = out.get(i); if (!v || !(v > 0)) out.set(i, null); }
+  out.basis = useOperators ? "オペレータ平均のばらつき" : "通話ごとのばらつき";
+  return out;
+}
+
+// 偏差値。比較対象をちょうど50に置き、項目ごとの標準偏差で割って項目間でそろえる
+function tScore(sigma, idx, subjectAvg, baselineAvg){
+  const sd = sigma.get(idx);
+  if (!sd || subjectAvg === null || baselineAvg === null ||
+      !Number.isFinite(subjectAvg) || !Number.isFinite(baselineAvg)) return null;
+  return 50 + 10 * (subjectAvg - baselineAvg) / sd;
+}
+
+// 評価項目を「達成度 0〜1」に正規化（大きいほど良い。減点項目はマイナス値なので符号そのままで成立）
+function normItem(scale, idx, value){
+  if (value === null || !Number.isFinite(value)) return 0;
+  const r = scale.get(idx);
+  if (!r || r.max === r.min) return .5;
+  return Math.max(0, Math.min(1, (value - r.min) / (r.max - r.min)));
+}
+
+/* ============================================================
+   レポート描画
+   ============================================================ */
+
+function renderReport(mode){
+  const m = state.merged;
+  if (!m) return;
+  const meta = m.meta;
+  const isOp = mode === "op";
+  const host = $(isOp ? "opReport" : "pjReport");
+
+  const subject = $(isOp ? "opSubject" : "pjSubject").value;
+  const unit    = $(isOp ? "opUnit" : "pjUnit").value;
+  const from    = gFrom(), to = gTo();
+  const universe = state.gUniverse || m.rows;
+  const opProject = isOp ? $("opProject").value : "";
+
+  if (!subject){ host.innerHTML = '<div class="empty">対象を選択してください</div>'; return; }
+
+  let cfg, baselineName;
+  if (isOp){
+    cfg = {
+      from, to, unit, universe,
+      subjectFilter:  r => t(r[meta.operatorIdx]) === subject && (!opProject || t(r[meta.projectIdx]) === opProject),
+      baselineFilter: r => !opProject || t(r[meta.projectIdx]) === opProject
+    };
+    baselineName = opProject ? opProject + " 平均" : "全体平均";
+  } else {
+    const mode2 = $("pjBaseline").value;
+    const prev = prevWindow(from, to);
+    const sameProject = r => t(r[meta.projectIdx]) === subject;
+    if (mode2 === "prev" && prev){
+      const pf = new Date(prev.from + "T00:00:00"), pt2 = new Date(prev.to + "T23:59:59");
+      cfg = {from, to, unit, universe, subjectFilter:sameProject,
+             baselineRows: all => all.filter(r => sameProject(r) && inRange(r, meta, pf, pt2))};
+      baselineName = "前の期間（" + prev.from + "〜" + prev.to + "）";
+    } else if (mode2 === "alltime" || (mode2 === "prev" && !prev)){
+      cfg = {from, to, unit, universe, subjectFilter:sameProject,
+             baselineRows: all => all.filter(sameProject)};
+      baselineName = "全期間平均";
+    } else {
+      cfg = {from, to, unit, universe, subjectFilter:sameProject, baselineFilter: () => true};
+      baselineName = "全プロジェクト平均";
+    }
+  }
+
+  const subjectName = subject;
+
+  const rep = buildReport(cfg);
+  if (!rep.subjectRows.length){
+    host.innerHTML = '<div class="empty">対象期間に該当する通話がありません。期間を広げてください。</div>';
+    return;
+  }
+
+  // 比較対象が対象とまったく同じ通話になると差がすべて0になるので、理由を書いておく
+  const subjSet = new Set(rep.subjectRows);
+  const sameAsSubject = rep.baselineRows.length === rep.subjectRows.length &&
+                        rep.baselineRows.every(r => subjSet.has(r));
+
+  const sAvg = rep.subjectAvg, bAvg = rep.baselineAvg;
+  const overall = sAvg.get(meta.overallIdx);
+  const operators = new Set(rep.subjectRows.map(r => t(r[meta.operatorIdx])));
+
+  /* ---- 上部サマリ：テンプレートごとの評価得点のみ ---- */
+  let html = "";
+  html += '<div class="repmeta">対象 ' + rep.subjectRows.length + " 通話" +
+    (isOp ? "" : " ／ オペレータ " + operators.size + " 名") +
+    " ／ 比較対象 " + rep.baselineRows.length + " 通話</div>";
+  if (sameAsSubject)
+    html += '<div class="msg warn">比較対象が対象とまったく同じ通話のため、差はすべて0になります。' +
+      (isOp ? "別のプロジェクトを選ぶか、" : "上の「比較対象」を変えるか、") +
+      "期間を指定すると比較できます。</div>";
+
+  html += '<div class="kpis">';
+  meta.templates.forEach((tp, i) => {
+    const sv = sAvg.get(meta.scoreColIdx[i]), bv = bAvg.get(meta.scoreColIdx[i]);
+    html += '<div class="kpi"><span class="k" title="' + escapeHtml(tp.template) + '">' +
+      escapeHtml(tp.template) + "</span>" +
+      '<span class="v">' + fmt1(sv) + "</span>" + deltaSpan(sv, bv, baselineName) + "</div>";
+  });
+  html += "</div>";
+
+  /* ---- レーダー ＋ 評価項目一覧 ---- */
+  html += '<div class="two">';
+  html += '<div class="card"><div class="cardhead"><div>' +
+      "<h4>評価項目の達成度</h4>" +
+      '<p class="sub radarSub"></p></div>' +
+      '<div class="spacer"></div><div class="field"><label>指標</label>' +
+      '<select class="radarMeasure">' +
+        '<option value="raw">素点（実際の点数）</option>' +
+        '<option value="t">偏差値（比較対象=50）</option>' +
+        '<option value="pct">達成度（観測レンジ基準）</option>' +
+      "</select></div>" +
+      '<span class="gcount radarCount"></span></div>' +
+      '<div class="radarLegend"></div><figure class="chart radarBox"></figure></div>';
+
+  html += '<div class="card"><div class="cardhead"><div>' +
+      "<h4>評価項目一覧</h4>" +
+      '<p class="sub">チェックした項目がレーダーに表示されます。項目名をクリックすると推移グラフに反映します。' +
+      '見出しをクリックで並べ替えできます。項目ごとに配点の上限も点数幅も違うので、' +
+      '項目をまたいで強い弱いを比べるときは指標を「偏差値」にしてください。</p></div>' +
+      '<div class="spacer"></div><button class="btn sm itemsAll">すべて選択</button>' +
+      '<button class="btn sm itemsNone">すべて解除</button></div>' +
+      '<div class="tblwrap tall itemTable"></div></div>';
+  html += "</div>";
+
+  /* ---- 推移 ---- */
+  const metricOptions = [];
+  metricOptions.push({idx:meta.overallIdx, name:m.columns[meta.overallIdx].name});
+  meta.scoreColIdx.forEach(i => metricOptions.push({idx:i, name:m.columns[i].name}));
+  meta.totalColIdx.forEach(i => metricOptions.push({idx:i, name:m.columns[i].name}));
+  meta.detailFlat.forEach(i => metricOptions.push({idx:i, name:m.columns[i].name}));
+
+  const curMetricKey = isOp ? "opTrendMetric" : "pjTrendMetric";
+  if (state[curMetricKey] === null || !metricOptions.some(o => o.idx === state[curMetricKey]))
+    state[curMetricKey] = meta.overallIdx;
+
+  html += '<div class="card"><div class="cardhead"><div>' +
+      "<h4>推移</h4>" +
+      '<p class="sub">' + escapeHtml(subjectName) + " と " + escapeHtml(baselineName) + "の期間推移です。</p></div>" +
+      '<div class="spacer"></div><div class="field"><label>指標</label><select class="trendMetric">' +
+      metricOptions.map(o => '<option value="' + o.idx + '"' + (o.idx === state[curMetricKey] ? " selected" : "") + ">" +
+        escapeHtml(o.name) + "</option>").join("") + "</select></div></div>" +
+      '<div class="trendLegend"></div><figure class="chart trendBox"></figure>' +
+      '<details class="tableview"><summary>表で見る</summary><div class="tblwrap trendTable"></div></details></div>';
+
+  /* ---- 評価項目ごとの推移（小さな倍数表示） ---- */
+  html += '<div class="card"><h4>各評価項目の推移</h4>' +
+    '<p class="sub">青＝' + escapeHtml(subjectName) + '、灰＝' + escapeHtml(baselineName) +
+    "。カードをクリックすると上の推移グラフに反映します。</p>" +
+    '<div class="smallmults smBox"></div></div>';
+
+  /* ---- オペレータ別（プロジェクトレポートのみ） ---- */
+  if (!isOp){
+    html += '<div class="card"><h4>オペレータ別</h4>' +
+      '<p class="sub">対象期間の全体_合計点数の平均が低い順。教育対象の目安に使えます。</p>' +
+      '<div class="tblwrap opRank"></div></div>';
+  }
+
+  host.innerHTML = html;
+
+  /* ---- 以降、各チャートを描画 ---- */
+  const radarBox   = host.querySelector(".radarBox");
+  const itemsKey   = isOp ? "opRadarItems" : "pjRadarItems";
+  const sortKey    = isOp ? "opItemSort" : "pjItemSort";
+
+  // 選択済み項目。初回と、突合をやり直して列が変わったときは全選択に戻す
+  if (!state[itemsKey] || ![...state[itemsKey]].every(i => meta.detailFlat.includes(i)))
+    state[itemsKey] = new Set(meta.detailFlat);
+
+  // 達成度のスケールは選択内容に左右されないよう、全項目ぶんを一度だけ計算する
+  const scaleAll = itemScaleByOperator(rep.scoped, meta, meta.detailFlat);
+  // 偏差値は比較対象の集団のばらつきを基準にする
+  const sigma = itemSigma(rep.baselineRows, meta, meta.detailFlat);
+
+  const itemRows = meta.detailFlat.map(i => {
+    const a = sAvg.get(i), b = bAvg.get(i);
+    return {idx:i, name:m.columns[i].name,
+            norm:normItem(scaleAll, i, a) * 100,
+            t:tScore(sigma, i, a, b),
+            a, b, diff:(a !== null && b !== null) ? a - b : null};
+  });
+
+  const measureSel = host.querySelector(".radarMeasure");
+  const measureKey = isOp ? "opRadarMeasure" : "pjRadarMeasure";
+  measureSel.value = state[measureKey] || "raw";
+  const isRaw = () => measureSel.value === "raw";
+  const isT   = () => measureSel.value === "t";
+
+  // 偏差値は 20〜80 を外周までに割り当てる（50＝比較対象と同じ）
+  const T_MIN = 20, T_SPAN = 60;
+  const tToUnit = v => v === null ? 0.5 : Math.max(0, Math.min(1, (v - T_MIN) / T_SPAN));
+  const fmtMeasure = r => isT()
+    ? (r.t === null ? "—" : fmt1(r.t))
+    : (Number.isFinite(r.norm) ? Math.round(r.norm) + "%" : "—");
+
+  // 素点は項目ごとに点数幅が違うので、全軸で共通の1本のスケールに載せる
+  function rawScale(idxs, byIdx){
+    const vals = [];
+    for (const i of idxs){
+      const r = byIdx.get(i);
+      if (Number.isFinite(r.a)) vals.push(r.a);
+      if (Number.isFinite(r.b)) vals.push(r.b);
+    }
+    let lo = vals.length ? Math.min(0, Math.min.apply(null, vals)) : 0;
+    let hi = vals.length ? Math.max.apply(null, vals) : 1;
+    if (!(hi > lo)) hi = lo + 1;
+    hi += (hi - lo) * 0.05;
+    return {lo, hi, u: v => Number.isFinite(v) ? Math.max(0, Math.min(1, (v - lo) / (hi - lo))) : 0};
+  }
+
+  function updateSub(){
+    const tail = "軸をクリックすると、その項目の推移を下のグラフに表示します。";
+    host.querySelector(".radarSub").textContent =
+      isRaw() ? "各項目の実際の平均点を、全軸共通の目盛に載せて表示しています。" +
+                "項目ごとに配点の上限が違うため、項目をまたいだ比較には向きません（その場合は偏差値へ）。" + tail
+    : isT()   ? "各項目で「対象の平均 − 比較対象の平均」を、その項目の標準偏差（" + sigma.basis +
+                "）で割って偏差値にしています。比較対象が常に50。項目ごとの点数幅の違いに左右されずに比べられます。" + tail
+              : "同じ期間のオペレータ平均の最小〜最大を0〜100%としたときの位置。外側ほど良い評価です。" + tail;
+  }
+
+  function drawRadar(){
+    const idxs = meta.detailFlat.filter(i => state[itemsKey].has(i));
+    host.querySelector(".radarCount").textContent =
+      idxs.length + " / " + meta.detailFlat.length + " 項目";
+    const byIdx = new Map(itemRows.map(r => [r.idx, r]));
+    const raw = isRaw() ? rawScale(idxs, byIdx) : null;
+    const series = isRaw()
+      ? [{name:subjectName,  color:"var(--s1)", values:idxs.map(i => raw.u(byIdx.get(i).a))},
+         {name:baselineName, color:"var(--s2)", values:idxs.map(i => raw.u(byIdx.get(i).b))}]
+      : isT()
+      ? [{name:subjectName,  color:"var(--s1)", values:idxs.map(i => tToUnit(byIdx.get(i).t))},
+         {name:baselineName, color:"var(--s2)", values:idxs.map(() => 0.5)}]
+      : [{name:subjectName,  color:"var(--s1)", values:idxs.map(i => normItem(scaleAll, i, sAvg.get(i)))},
+         {name:baselineName, color:"var(--s2)", values:idxs.map(i => normItem(scaleAll, i, bAvg.get(i)))}];
+    host.querySelector(".radarLegend").innerHTML =
+      legendHtml(series.map(s => ({name:s.name, color:s.color})));
+    updateSub();
+    if (idxs.length < 3){
+      radarBox.innerHTML = '<div class="empty">レーダーは3項目以上を選ぶと表示されます</div>';
+      return;
+    }
+    radarChart(radarBox,
+      idxs.map(i => ({idx:i, name:m.columns[i].name, short:shortLabel(m.columns[i].name)})),
+      series, {
+        onAxisClick: idx => selectTrendMetric(idx),
+        refLevel: isT() ? 0.5 : null,
+        extraRing: (raw && raw.lo < 0) ? {level: raw.u(0), label: "0"} : null,
+        levelLabels: isRaw() ? [0.25, 0.5, 0.75, 1].map(lv => fmt1(raw.lo + (raw.hi - raw.lo) * lv))
+                   : isT()   ? ["35","50","65","80"]
+                             : ["25%","50%","75%","100%"],
+        axisTip: k => {
+          const r = byIdx.get(idxs[k]);
+          const rows2 = [
+            {color:"var(--s1)", name:subjectName + "（素点）",  value:fmt1(r.a)},
+            {color:"var(--s2)", name:baselineName + "（素点）", value:fmt1(r.b)}
+          ];
+          if (!isRaw())
+            rows2.push({color:"transparent", name:isT() ? "偏差値" : "達成度", value:fmtMeasure(r)});
+          return rows2;
+        }
+      });
+  }
+
+  measureSel.addEventListener("change", () => {
+    state[measureKey] = measureSel.value;
+    drawItemTable(); drawRadar();
+  });
+
+  if (!state[sortKey]) state[sortKey] = isRaw() ? {k:"diff", dir:1} : {k:"score", dir:1};
+  const itemTable = host.querySelector(".itemTable");
+  const ITEM_COLS = () => {
+    const cols = [{k:"name", label:"評価項目", num:false}];
+    // 素点のときは「対象」の列と同じ値になるので、指標の列は出さない
+    if (!isRaw()) cols.push({k:"score", label:isT() ? "偏差値" : "達成度", num:true});
+    cols.push({k:"a",    label:subjectName,  num:true},
+              {k:"b",    label:baselineName, num:true},
+              {k:"diff", label:"差",       num:true});
+    return cols;
+  };
+
+  function drawItemTable(){
+    // 表示していない列で並んだままにならないようにする
+    if (isRaw() && state[sortKey] && state[sortKey].k === "score") state[sortKey] = {k:"diff", dir:1};
+    const sort = state[sortKey];
+    let rows = itemRows.slice();
+    if (sort){
+      const dir = sort.dir;
+      const pick = (r, k) => k === "score" ? (isT() ? r.t : r.norm) : r[k];
+      rows.sort((x, y) => {
+        const a = pick(x, sort.k), b = pick(y, sort.k);
+        if (sort.k === "name") return String(a).localeCompare(String(b), "ja") * dir;
+        const an = (a === null || !Number.isFinite(a)), bn = (b === null || !Number.isFinite(b));
+        if (an && bn) return 0;
+        if (an) return 1;
+        if (bn) return -1;
+        return (a - b) * dir;
+      });
+    }
+    const arrow = k => sort && sort.k === k ? (sort.dir > 0 ? " ▲" : " ▼") : "";
+    itemTable.innerHTML =
+      '<table class="plain itemtbl"><thead><tr><th class="chk"></th>' +
+      ITEM_COLS().map(c => '<th class="' + (c.num ? "num" : "") + '" data-k="' + c.k + '">' +
+        escapeHtml(c.label) + arrow(c.k) + "</th>").join("") + "</tr></thead><tbody>" +
+      rows.map(r => {
+        const on = state[itemsKey].has(r.idx);
+        const dcls = r.diff === null ? "" : (r.diff >= 0.05 ? "pos" : r.diff <= -0.05 ? "neg" : "");
+        return '<tr class="' + (on ? "on" : "") + '" data-idx="' + r.idx + '">' +
+          '<td class="chk"><input type="checkbox"' + (on ? " checked" : "") + "></td>" +
+          '<td class="iname" title="' + escapeHtml(r.name) + '">' + escapeHtml(r.name) + "</td>" +
+          (isRaw() ? "" : '<td class="num">' + fmtMeasure(r) + "</td>") +
+          '<td class="num">' + fmt1(r.a) + "</td>" +
+          '<td class="num">' + fmt1(r.b) + "</td>" +
+          '<td class="num ' + dcls + '">' + fmtSigned(r.diff) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+
+    // 見出しクリック：昇順 → 降順 → 既定（元の項目順）
+    itemTable.querySelectorAll("th[data-k]").forEach(th => th.addEventListener("click", () => {
+      const k = th.dataset.k, cur = state[sortKey];
+      if (!cur || cur.k !== k) state[sortKey] = {k, dir:1};
+      else if (cur.dir > 0) state[sortKey] = {k, dir:-1};
+      else state[sortKey] = null;
+      drawItemTable();
+    }));
+    itemTable.querySelectorAll("tbody tr").forEach(tr => {
+      const idx = +tr.dataset.idx;
+      tr.querySelector("input").addEventListener("change", e => {
+        if (e.target.checked) state[itemsKey].add(idx); else state[itemsKey].delete(idx);
+        tr.classList.toggle("on", e.target.checked);
+        drawRadar();
+      });
+      tr.querySelector(".iname").addEventListener("click", () => selectTrendMetric(idx));
+    });
+  }
+
+  host.querySelector(".itemsAll").addEventListener("click", () => {
+    state[itemsKey] = new Set(meta.detailFlat); drawItemTable(); drawRadar();
+  });
+  host.querySelector(".itemsNone").addEventListener("click", () => {
+    state[itemsKey] = new Set(); drawItemTable(); drawRadar();
+  });
+
+  const trendSel = host.querySelector(".trendMetric");
+  const trendBox = host.querySelector(".trendBox");
+
+  // レーダーの軸・一覧の項目名・ミニグラフから共通で呼ぶ
+  function selectTrendMetric(idx){
+    trendSel.value = String(idx);
+    drawTrend();
+    trendBox.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  function drawTrend(){
+    const idx = +trendSel.value;
+    state[curMetricKey] = idx;
+    const labels = unionLabels(rep.subjectTrend.labels, rep.baselineTrend.labels);
+    const series = [
+      {name:subjectName,  color:"var(--s1)", values:alignTo(labels, rep.subjectTrend,  idx)},
+      {name:baselineName, color:"var(--s2)", values:alignTo(labels, rep.baselineTrend, idx), dim:true}
+    ];
+    host.querySelector(".trendLegend").innerHTML = legendHtml(series.map(s => ({name:s.name, color:s.color})));
+    lineChart(trendBox, labels, series);
+    host.querySelector(".trendTable").innerHTML =
+      '<table class="plain"><thead><tr><th>期間</th><th class="num">' + escapeHtml(subjectName) +
+      '</th><th class="num">' + escapeHtml(baselineName) + '</th><th class="num">通話数</th></tr></thead><tbody>' +
+      labels.map((lb, i) => {
+        const ci = rep.subjectTrend.labels.indexOf(lb);
+        return "<tr><td>" + escapeHtml(lb) + '</td><td class="num">' + fmt1(series[0].values[i]) +
+          '</td><td class="num">' + fmt1(series[1].values[i]) + '</td><td class="num">' +
+          (ci >= 0 ? rep.subjectTrend.counts[ci] : 0) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+    makeSortable(host.querySelector(".trendTable table"));
+    host.querySelectorAll(".spark").forEach(c => c.classList.toggle("active", +c.dataset.idx === idx));
+  }
+  trendSel.addEventListener("change", drawTrend);
+
+  // 小さな倍数表示
+  const labelsAll = unionLabels(rep.subjectTrend.labels, rep.baselineTrend.labels);
+  host.querySelector(".smBox").innerHTML = meta.detailFlat.map(i => {
+    const sv = alignTo(labelsAll, rep.subjectTrend, i);
+    const bv = alignTo(labelsAll, rep.baselineTrend, i);
+    const a = sAvg.get(i), b = bAvg.get(i);
+    const d = (a !== null && b !== null) ? a - b : null;
+    const cls = d === null ? "" : (d >= 0.05 ? "up" : d <= -0.05 ? "down" : "");
+    return '<div class="spark" data-idx="' + i + '" title="' + escapeHtml(m.columns[i].name) + '">' +
+      '<div class="n">' + escapeHtml(m.columns[i].name) + "</div>" +
+      '<div class="v">' + fmt1(a) + '<small class="' + cls + '">' + fmtSigned(d) + "</small></div>" +
+      sparkline(sv, bv) + "</div>";
+  }).join("");
+  host.querySelectorAll(".spark").forEach(c =>
+    c.addEventListener("click", () => selectTrendMetric(+c.dataset.idx)));
+
+  if (!isOp){
+    const byOp = new Map();
+    for (const r of rep.subjectRows){
+      const o = t(r[meta.operatorIdx]);
+      if (!byOp.has(o)) byOp.set(o, []);
+      byOp.get(o).push(r);
+    }
+    const idxList = [meta.overallIdx, ...meta.scoreColIdx];
+    const ranks = [...byOp.entries()].map(([o, rs]) => {
+      const a = avgOf(rs, idxList);
+      return {op:o, n:rs.length, overall:a.get(meta.overallIdx), scores:meta.scoreColIdx.map(i => a.get(i))};
+    }).sort((x,y) => (x.overall ?? 0) - (y.overall ?? 0));
+    host.querySelector(".opRank").innerHTML =
+      '<table class="plain"><thead><tr><th>オペレータ</th><th class="num">通話数</th><th class="num">全体_合計点数</th>' +
+      meta.templates.map(tp => '<th class="num">' + escapeHtml(tp.template) + "</th>").join("") +
+      '<th class="num">全体平均との差</th></tr></thead><tbody>' +
+      ranks.map(r => "<tr><td>" + escapeHtml(r.op) + '</td><td class="num">' + r.n +
+        '</td><td class="num">' + fmt1(r.overall) + "</td>" +
+        r.scores.map(s => '<td class="num">' + fmt1(s) + "</td>").join("") +
+        '<td class="num">' + fmtSigned(r.overall !== null && overall !== null ? r.overall - overall : null) +
+        "</td></tr>").join("") + "</tbody></table>";
+    makeSortable(host.querySelector(".opRank table"));
+  }
+
+  drawItemTable(); drawRadar(); drawTrend();
+
+  // テーマ変更時にSVGを描き直す（CSS変数で色は追従するが、再計算もしておく）
+  chartRedraws.length = 0;
+  chartRedraws.push(() => { if (!$(isOp ? "tab-rep-op" : "tab-rep-pj").hidden){ drawRadar(); drawTrend(); } });
+}
+
+
+// 出来上がった表に、見出しクリックでの並べ替え（昇順 → 降順 → 元の順）を後付けする。
+// セルの文字から値を読むので、表を作る側は何も変えなくてよい。
+function makeSortable(table){
+  if (!table || !table.tBodies.length) return;
+  const tbody = table.tBodies[0];
+  const original = [...tbody.rows];
+  const heads = [...table.querySelectorAll("thead th")];
+  let sort = null;
+
+  const cellValue = td => {
+    if (!td) return null;
+    if (td.dataset.sort !== undefined){
+      const n = Number(td.dataset.sort);
+      return Number.isFinite(n) ? n : td.dataset.sort;
+    }
+    const str = td.textContent.trim();
+    if (str === "" || str === "—") return null;
+    const num = str.replace(/[,%\s]/g, "").replace(/−/g, "-").replace(/^±/, "");
+    return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(num) ? Number(num) : str;
+  };
+
+  heads.forEach((th, i) => {
+    if (!th.textContent.trim() && !th.dataset.sortable) return;   // 見出しが空の列は対象外
+    th.classList.add("sortable");
+    th.addEventListener("click", () => {
+      if (!sort || sort.i !== i) sort = {i, dir:1};
+      else if (sort.dir > 0) sort = {i, dir:-1};
+      else sort = null;
+      heads.forEach((h, k) => h.dataset.arrow = (sort && sort.i === k) ? (sort.dir > 0 ? " ▲" : " ▼") : "");
+      const ordered = sort ? original.slice().sort((a, b) => {
+        const x = cellValue(a.cells[sort.i]), y = cellValue(b.cells[sort.i]);
+        if (x === null && y === null) return 0;
+        if (x === null) return 1;
+        if (y === null) return -1;
+        if (typeof x === "number" && typeof y === "number") return (x - y) * sort.dir;
+        return String(x).localeCompare(String(y), "ja") * sort.dir;
+      }) : original;
+      for (const r of ordered) tbody.appendChild(r);
+    });
+  });
+}
+
+function deltaSpan(a, b, baselineName){
+  if (a === null || b === null || !Number.isFinite(a) || !Number.isFinite(b)) return '<span class="d">—</span>';
+  const d = a - b;
+  const cls = d >= 0.05 ? "up" : d <= -0.05 ? "down" : "";
+  const icon = d >= 0.05 ? "▲ " : d <= -0.05 ? "▼ " : "— ";
+  return '<span class="d ' + cls + '">' + icon + fmtSigned(d) + " vs " + escapeHtml(baselineName) + "</span>";
+}
+
+// 指定期間の直前にある、同じ長さの期間
+function prevWindow(from, to){
+  if (!from || !to) return null;
+  const f = new Date(from + "T00:00:00"), t2 = new Date(to + "T00:00:00");
+  if (isNaN(f) || isNaN(t2) || t2 < f) return null;
+  const days = Math.round((t2 - f) / 86400000) + 1;
+  const pt = new Date(f); pt.setDate(pt.getDate() - 1);
+  const pf = new Date(pt); pf.setDate(pf.getDate() - days + 1);
+  return {from: ymd(pf), to: ymd(pt)};
+}
+
+function unionLabels(a, b){
+  return [...new Set([...a, ...b])].sort((x,y) => x.localeCompare(y, "ja"));
+}
+function alignTo(labels, trend, idx){
+  const arr = trend.byIdx.get(idx) || [];
+  return labels.map(lb => {
+    const i = trend.labels.indexOf(lb);
+    return i < 0 ? null : arr[i];
+  });
 }
 
 /* ============================================================
    画面：タブ
    ============================================================ */
 
+const TAB_IDS = ["import","merged","summary","rep-op","rep-pj"];
+const currentTab = () => {
+  const b = document.querySelector('.tab[aria-selected="true"]');
+  return b ? b.dataset.tab : "import";
+};
 function setTab(name){
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
-  ["import","merged","summary"].forEach(n => { $("tab-" + n).hidden = (n !== name); });
+  TAB_IDS.forEach(n => { $("tab-" + n).hidden = (n !== name); });
+  $("gfilter").hidden = !state.merged || name === "import";
+  if (name === "rep-op" || name === "rep-pj") state.dirty[name] = true;   // 対象の選択を反映し直す
+  refreshActiveTab();
 }
 document.querySelectorAll(".tab").forEach(b =>
   b.addEventListener("click", () => { if (!b.disabled) setTab(b.dataset.tab); }));
@@ -957,24 +2135,31 @@ drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); handleFiles([...e.dataTransfer.files]); });
 fileInput.addEventListener("change", () => { handleFiles([...fileInput.files]); fileInput.value = ""; });
 
+// 取り込み済みの生データを指定の種類で読み直す
+function parseAs(entry, kind){
+  entry.kind = kind;
+  entry.data = null; entry.error = null;
+  try {
+    if (kind === "eval")          entry.data = parseEvalCsv(entry.name, entry.rows);
+    else if (kind === "calllist") entry.data = parseCallListCsv(entry.name, entry.rows);
+    else throw new Error("評価結果CSVでもCallListでも判別できませんでした。右の「種類」から選んでください。");
+  } catch(err){ entry.error = err.message; }
+}
+
 async function handleFiles(files){
   const incoming = files.filter(f => /\.csv$/i.test(f.name)).sort((a,b) => a.name.localeCompare(b.name, "ja"));
   for (const file of incoming){
-    const entry = {name:file.name, kind:"unknown", data:null, error:null};
+    const entry = {name:file.name, kind:"unknown", rows:[], data:null, error:null};
     try {
-      const rows = parseCSV(decodeBuffer(await file.arrayBuffer()));
-      entry.kind = classifyCsv(rows);
-      if (entry.kind === "eval")          entry.data = parseEvalCsv(file.name, rows);
-      else if (entry.kind === "calllist") entry.data = parseCallListCsv(file.name, rows);
-      else throw new Error("評価結果CSVでもCallListでも判別できませんでした。");
+      entry.rows = parseCSV(decodeBuffer(await file.arrayBuffer()));
+      parseAs(entry, classifyCsv(entry.rows));
     } catch(err){ entry.error = err.message; }
 
     const at = state.files.findIndex(f => f.name === entry.name);
     if (at >= 0) state.files[at] = entry;
     else if (entry.kind === "calllist") state.files.push(entry);
     else {
-      // 評価結果CSVは評価結果グループの末尾へ
-      let pos = state.files.length;
+      let pos = state.files.length;                 // 評価結果CSVは評価結果グループの末尾へ
       for (let i = state.files.length - 1; i >= 0; i--){
         if (state.files[i].kind === "calllist") pos = i; else break;
       }
@@ -987,14 +2172,15 @@ async function handleFiles(files){
 }
 
 function renderFileList(){
-  const el = $("fileList");
-  if (!state.files.length){ el.innerHTML = ""; $("btnRun").disabled = true; $("importMsg").innerHTML = ""; return; }
+  const el2 = $("fileList");
+  if (!state.files.length){ el2.innerHTML = ""; $("btnRun").disabled = true; $("importMsg").innerHTML = ""; return; }
   let n = 0;
-  el.innerHTML = state.files.map((f, i) => {
+  el2.innerHTML = state.files.map((f, i) => {
     let meta = "", pill = "", ord = "";
     if (f.error){
       pill = '<span class="pill">読取エラー</span>';
       meta = '<span class="meta" style="color:var(--bad)">' + escapeHtml(f.error) + "</span>";
+      if (f.kind === "eval") ord = String(++n);
     } else if (f.kind === "eval"){
       const d = f.data;
       ord = String(++n);
@@ -1005,15 +2191,70 @@ function renderFileList(){
       pill = '<span class="pill cl">CallList</span>';
       meta = '<span class="meta">通話 ' + f.data.count + " 件 ／ 列 " + f.data.header.length + "</span>";
     }
-    const draggable = (f.kind === "eval" && !f.error);
-    return '<div class="file" data-i="' + i + '"' + (draggable ? ' draggable="true"' : "") + ">" +
+    const draggable = (f.kind === "eval");
+    const kindSel = '<select data-kind="' + i + '" title="CSVの種類">' +
+      '<option value="eval"' + (f.kind === "eval" ? " selected" : "") + ">評価結果</option>" +
+      '<option value="calllist"' + (f.kind === "calllist" ? " selected" : "") + ">CallList</option>" +
+      (f.kind === "unknown" ? '<option value="unknown" selected>未判別</option>' : "") + "</select>";
+    const fileRow = '<div class="file" data-i="' + i + '"' + (draggable ? ' draggable="true"' : "") + ">" +
       '<span class="ord">' + ord + "</span>" +
-      (draggable ? '<span class="grip" title="ドラッグして順番を変更">⋮⋮</span>' : '<span class="grip" style="opacity:0">⋮⋮</span>') +
-      '<span class="nm">' + escapeHtml(f.name) + "</span>" + pill + meta +
+      '<span class="grip"' + (draggable ? ' title="ドラッグして順番を変更"' : ' style="opacity:0"') + ">⋮⋮</span>" +
+      '<span class="nm">' + escapeHtml(f.name) + "</span>" + kindSel + pill + meta +
       '<span class="spacer"></span><button class="btn sm" data-remove="' + i + '">削除</button></div>';
+
+    // 評価結果CSVは、どの列を点数（評価項目）として扱うか選べるようにする
+    let itemPanel = "";
+    if (f.kind === "eval" && f.data){
+      const d = f.data;
+      itemPanel = '<details class="itemsel"><summary>点数として扱う列　' +
+        '<b class="iscount">' + d.items.length + " / " + d.candidates.length + "</b>　（既定は「評価ラベル」より右の列。合計列などは外せます）</summary>" +
+        '<div class="row" style="margin-top:8px">' +
+          '<button class="btn sm" data-isall="' + i + '">すべて選択</button>' +
+          '<button class="btn sm" data-isnone="' + i + '">すべて解除</button>' +
+          '<span class="gcount">チェックを変えたら「突合を実行」を押し直してください</span></div>' +
+        '<div class="clcols">' + d.candidates.map(n =>
+          '<label><input type="checkbox" data-item="' + i + '" value="' + escapeHtml(n) + '"' +
+          (d.itemSel.has(n) ? " checked" : "") + ">" + escapeHtml(n) + "</label>").join("") +
+        "</div></details>";
+    }
+    return '<div class="fileitem">' + fileRow + itemPanel + "</div>";
   }).join("");
 
-  el.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
+  const syncItemCount = (i, det) => {
+    const d = state.files[i].data;
+    applyItemSelection(d);
+    const b = det.querySelector(".iscount");
+    if (b) b.textContent = d.items.length + " / " + d.candidates.length;
+    updateRunState();
+  };
+  el2.querySelectorAll("[data-item]").forEach(cb => cb.addEventListener("change", () => {
+    const i = +cb.dataset.item, d = state.files[i].data;
+    if (cb.checked) d.itemSel.add(cb.value); else d.itemSel.delete(cb.value);
+    syncItemCount(i, cb.closest("details"));
+  }));
+  el2.querySelectorAll("[data-isall]").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.isall, d = state.files[i].data;
+    d.itemSel = new Set(d.candidates);
+    const det = b.closest("details");
+    det.querySelectorAll("[data-item]").forEach(cb => cb.checked = true);
+    syncItemCount(i, det);
+  }));
+  el2.querySelectorAll("[data-isnone]").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.isnone, d = state.files[i].data;
+    d.itemSel = new Set();
+    const det = b.closest("details");
+    det.querySelectorAll("[data-item]").forEach(cb => cb.checked = false);
+    syncItemCount(i, det);
+  }));
+
+  el2.querySelectorAll("[data-kind]").forEach(sel => sel.addEventListener("change", () => {
+    const f = state.files[+sel.dataset.kind];
+    parseAs(f, sel.value);
+    if (sel.value === "calllist" || f.kind === "calllist") state.clSelected = null;
+    renderFileList(); renderClColumns();
+  }));
+
+  el2.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => {
     const removed = state.files.splice(+b.dataset.remove, 1)[0];
     if (removed && removed.kind === "calllist") state.clSelected = null;
     renderFileList(); renderClColumns();
@@ -1021,9 +2262,9 @@ function renderFileList(){
 
   // 評価結果CSVの並び替え（ドラッグ＆ドロップ）
   let dragIdx = null;
-  el.querySelectorAll('.file[draggable="true"]').forEach(row => {
+  el2.querySelectorAll('.file[draggable="true"]').forEach(row => {
     row.addEventListener("dragstart", e => { dragIdx = +row.dataset.i; row.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; });
-    row.addEventListener("dragend",  () => { row.classList.remove("dragging"); el.querySelectorAll(".file").forEach(r => r.classList.remove("dropbefore")); });
+    row.addEventListener("dragend",  () => { row.classList.remove("dragging"); el2.querySelectorAll(".file").forEach(r => r.classList.remove("dropbefore")); });
     row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("dropbefore"); });
     row.addEventListener("dragleave",() => row.classList.remove("dropbefore"));
     row.addEventListener("drop", e => {
@@ -1037,17 +2278,24 @@ function renderFileList(){
     });
   });
 
-  const nEval = evalFiles().length, nCl = state.files.filter(f => f.kind === "calllist" && f.data).length;
-  $("btnRun").disabled = nEval === 0;
-  const msgs = [];
-  if (nEval === 0) msgs.push(["warn","評価結果CSVを1件以上読み込んでください。"]);
-  if (nCl > 1)     msgs.push(["warn","CallListが複数あります。最初の1件のみ使用します。"]);
-  $("importMsg").innerHTML = msgs.map(m => '<div class="msg ' + m[0] + '">' + escapeHtml(m[1]) + "</div>").join("");
+  updateRunState();
 }
 
-function defaultClSelection(cl){
-  return new Set(clSelectableCols(cl).map(c => c.name));
+// 突合を実行できる状態か。ファイル一覧を作り直さずに呼べるようにしてある
+function updateRunState(){
+  const nEval = evalFiles().length;
+  const nCl = state.files.filter(f => f.kind === "calllist" && f.data).length;
+  const noItems = evalFiles().filter(f => f.data.items.length === 0);
+  $("btnRun").disabled = nEval === 0 || noItems.length > 0;
+  const msgs = [];
+  if (nEval === 0) msgs.push(["warn","評価結果CSVを1件以上読み込んでください。種類が違う場合は各行の「種類」から切り替えられます。"]);
+  if (noItems.length) msgs.push(["warn","点数として扱う列が1つも選ばれていないファイルがあります：" +
+    noItems.map(f => f.name).join("、")]);
+  if (nCl > 1)     msgs.push(["warn","CallListが複数あります。最初の1件のみ使用します。"]);
+  $("importMsg").innerHTML = msgs.map(mm => '<div class="msg ' + mm[0] + '">' + escapeHtml(mm[1]) + "</div>").join("");
 }
+
+function defaultClSelection(cl){ return new Set(clSelectableCols(cl).map(c => c.name)); }
 
 function renderClColumns(){
   const cl = callListFile();
@@ -1080,8 +2328,11 @@ $("clNone").addEventListener("click", () => { state.clSelected = new Set(); rend
 
 $("btnClear").addEventListener("click", () => {
   state.files = []; state.merged = null; state.clSelected = null;
+  state.gConds = []; state.gUniverse = null; state.gRows = null;
+  $("gfilter").hidden = true;
   renderFileList(); renderClColumns();
-  document.querySelectorAll('.tab[data-tab="merged"],.tab[data-tab="summary"]').forEach(b => b.disabled = true);
+  document.querySelectorAll('.tab[data-tab="merged"],.tab[data-tab="summary"],.tab[data-tab="rep-op"],.tab[data-tab="rep-pj"]')
+    .forEach(b => b.disabled = true);
   setTab("import");
 });
 
@@ -1092,22 +2343,25 @@ $("btnClear").addEventListener("click", () => {
 $("btnRun").addEventListener("click", () => {
   try {
     state.merged = buildMerged();
-    document.querySelectorAll('.tab[data-tab="merged"],.tab[data-tab="summary"]').forEach(b => b.disabled = false);
+    state.opTrendMetric = null; state.pjTrendMetric = null;
+    state.opRadarItems = null; state.pjRadarItems = null;
+    state.opItemSort = null; state.pjItemSort = null;
+    document.querySelectorAll('.tab[data-tab="merged"],.tab[data-tab="summary"],.tab[data-tab="rep-op"],.tab[data-tab="rep-pj"]')
+      .forEach(b => b.disabled = false);
+
+    state.gConds = [];
+    $("gFrom").value = ""; $("gTo").value = "";
+    $("gfilter").hidden = false;
+    recomputeFilter();
+    renderConds();
 
     if (!state.gridMerged) state.gridMerged = new Grid($("mergedGrid"), {limit:500, fileName:"突合結果"});
-    state.gridMerged.setData(state.merged.columns, state.merged.rows, true);
+    state.gridMerged.setData(state.merged.columns, state.gRows, true);
 
-    const meta = state.merged.meta;
-    $("mergedStats").innerHTML = [
-      ["<b>" + state.merged.rows.length + "</b><span>突合できた通話</span>"],
-      ["<b>" + state.merged.columns.length + "</b><span>列数</span>"],
-      ["<b>" + meta.templateCount + "</b><span>テンプレート</span>"],
-      ["<b>" + (meta.beforeCommon - meta.afterCommon) + "</b><span>共通外で除外</span>"],
-      ["<b>" + (meta.afterCommon - meta.afterOp) + "</b><span>オペ名なしで除外</span>"],
-      ["<b>" + (meta.afterOp - meta.afterCl) + "</b><span>CallList外で除外</span>"]
-    ].map(s => '<div class="stat">' + s + "</div>").join("");
-
-    setSummaryDateBounds();
+    renderMergedStats();
+    setDateBounds();
+    populateReportSelectors(true);
+    state.dirty = {merged:false, summary:false, "rep-op":true, "rep-pj":true};
     renderSummary();
     $("importMsg").innerHTML = '<div class="msg ok">突合が完了しました（' + state.merged.rows.length + " 件）。</div>";
     setTab("merged");
@@ -1116,7 +2370,21 @@ $("btnRun").addEventListener("click", () => {
   }
 });
 
-function setSummaryDateBounds(){
+function renderMergedStats(){
+  const m = state.merged, meta = m.meta;
+  const shown = (state.gRows || m.rows).length;
+  $("mergedStats").innerHTML = [
+    ["<b>" + shown + "</b><span>フィルタ後の通話</span>"],
+    ["<b>" + m.rows.length + "</b><span>突合できた通話</span>"],
+    ["<b>" + m.columns.length + "</b><span>列数</span>"],
+    ["<b>" + meta.templateCount + "</b><span>テンプレート</span>"],
+    ["<b>" + (meta.beforeCommon - meta.afterCommon) + "</b><span>共通外で除外</span>"],
+    ["<b>" + (meta.afterCommon - meta.afterOp) + "</b><span>オペ名なしで除外</span>"],
+    ["<b>" + (meta.afterOp - meta.afterCl) + "</b><span>CallList外で除外</span>"]
+  ].map(x => '<div class="stat">' + x + "</div>").join("");
+}
+
+function setDateBounds(){
   const m = state.merged;
   let min = null, max = null;
   for (const r of m.rows){
@@ -1125,9 +2393,33 @@ function setSummaryDateBounds(){
     if (!min || d < min) min = d;
     if (!max || d > max) max = d;
   }
-  if (min && max){
-    $("dateFrom").min = $("dateTo").min = ymd(min);
-    $("dateFrom").max = $("dateTo").max = ymd(max);
+  if (!min || !max) return;
+  for (const id of ["gFrom","gTo"]){ $(id).min = ymd(min); $(id).max = ymd(max); }
+  // 5日分のデータを月単位で見ても意味がないので、期間の長さに合わせた単位を初期値にする
+  const days = (max - min) / 86400000;
+  const unit = days <= 31 ? "day" : days <= 180 ? "week" : days <= 1100 ? "month" : "quarter";
+  for (const id of ["opUnit","pjUnit","periodUnit"]) $(id).value = unit;
+}
+
+function populateReportSelectors(doSync){
+  const m = state.merged, meta = m.meta;
+  const src = state.gUniverse || m.rows;
+  const ops = [...new Set(src.map(r => t(r[meta.operatorIdx])).filter(Boolean))].sort((a,b) => a.localeCompare(b, "ja"));
+  const pjs = [...new Set(src.map(r => t(r[meta.projectIdx])).filter(Boolean))].sort((a,b) => a.localeCompare(b, "ja"));
+
+  const fill = (sel, list, extra) => {
+    const cur = sel.value;
+    sel.innerHTML = (extra ? '<option value="">' + extra + "</option>" : "") +
+      list.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + "</option>").join("");
+    if (list.includes(cur) || (extra && cur === "")) sel.value = cur;
+  };
+  fill($("opSubject"), ops);
+  fill($("opProject"), pjs, "すべてのプロジェクト");
+  fill($("pjSubject"), pjs);
+  // プロジェクトが1件だけだと「全プロジェクト平均」は自分自身になるので初期値を変える
+  if (doSync !== false){
+    $("pjBaseline").value = pjs.length > 1 ? "allpj" : "alltime";
+    syncOpProject();
   }
 }
 
@@ -1139,13 +2431,33 @@ function renderSummary(){
   $("summaryStats").innerHTML = [
     "<b>" + s.groupCount + "</b><span>集計行</span>",
     "<b>" + s.used + "</b><span>対象通話</span>",
-    "<b>" + s.skipped + "</b><span>期間外で除外</span>",
     "<b>" + s.metricCount + "</b><span>指標列</span>"
   ].map(x => '<div class="stat">' + x + "</div>").join("");
 }
 
-["periodUnit","dateFrom","dateTo","dimOperator","dimProject","optDetails"]
+["periodUnit","dimOperator","dimProject","optDetails"]
   .forEach(id => $(id).addEventListener("change", renderSummary));
+$("opSubject").addEventListener("change", () => { syncOpProject(); renderReport("op"); });
+["opProject","opUnit"]
+  .forEach(id => $(id).addEventListener("change", () => renderReport("op")));
+
+// 選んだオペレータが最も多く対応しているプロジェクトを比較対象にそろえる
+function syncOpProject(){
+  const m = state.merged; if (!m) return;
+  const meta = m.meta, op = $("opSubject").value;
+  const tally = new Map();
+  for (const r of m.rows){
+    if (t(r[meta.operatorIdx]) !== op) continue;
+    const pj = t(r[meta.projectIdx]);
+    if (pj) tally.set(pj, (tally.get(pj) || 0) + 1);
+  }
+  let best = "", bn = 0;
+  for (const [pj, n] of tally) if (n > bn){ bn = n; best = pj; }
+  const sel = $("opProject");
+  if (best && [...sel.options].some(o => o.value === best)) sel.value = best;
+}
+["pjSubject","pjBaseline","pjUnit"]
+  .forEach(id => $(id).addEventListener("change", () => renderReport("pj")));
 </script>
 </body>
 </html>
